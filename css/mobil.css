@@ -1,0 +1,43 @@
+/* YEDİTEPE — telefon: çentik payları ve dokunmatik düzen */
+:root { --sl: env(safe-area-inset-left, 0px); --sr: env(safe-area-inset-right, 0px); --st: env(safe-area-inset-top, 0px); --sb: env(safe-area-inset-bottom, 0px) }
+
+/* oyun içi göstergeler çentiğin altında kalmasın */
+.ust-h { top: calc(var(--u) * 1.6 + var(--st)); left: calc(var(--u) * 2 + var(--sl)); right: calc(var(--u) * 2 + var(--sr)) }
+.guc, .hamle { left: calc(var(--u) * 2 + var(--sl)) } .guc.p1, .hamle.p1 { left: auto; right: calc(var(--u) * 2 + var(--sr)) }
+.kombo { left: calc(var(--u) * 3 + var(--sl)) } .kombo.p1 { left: auto; right: calc(var(--u) * 3 + var(--sr)) }
+.antre { left: calc(var(--u) * 2 + var(--sl)) }
+
+/* dokunmatikte alt köşeler başparmaklara kalsın: güç çubuğu ve hareket adı yukarı çıkar */
+.dokun .guc { bottom: auto; top: calc(var(--u) * 9.4 + var(--st)) }
+.dokun .hazir-y { bottom: auto; top: calc(var(--u) * 1.35 + 9px) }
+.dokun .kombo { top: 27% }
+#dok .dur { top: calc(var(--u) * 9 + var(--st)) }
+.dokun .hamle { bottom: auto; top: 44% }
+.dokun .guc.p1 .hazir-y { display: none }
+.dokun .antre { top: calc(var(--u) * 9.4 + 46px + var(--st)) }
+.dokun:has(.antre) .kombo { left: calc(var(--sl) + 160px) } .dokun:has(.antre) .kombo.p1 { left: auto }
+.dokun .ipucu { bottom: auto; top: calc(var(--u) * 15 + var(--st)) }
+
+/* menüler ve diğer ekranlar */
+.baslik, .menu, .sonuc, .hikaye, .mekan, .harita .yazi { padding-left: max(5vw, calc(var(--sl) + 2vw)); padding-right: max(5vw, calc(var(--sr) + 2vw)) }
+.baslik, .menu, .mekan, .harita .yazi { padding-bottom: calc(4vh + var(--sb)) }
+.sec { padding-bottom: calc(2.2vh + 8px + var(--sb)) }
+.sec .ust { top: calc(3.2vh + var(--st)) }
+.levha { top: calc(9.5vh + var(--st)); padding-left: max(3.2vw, calc(var(--sl) + 1vw)) } .levha.p1 { padding-left: 0; padding-right: max(3.2vw, calc(var(--sr) + 1vw)) }
+.vs .yer { top: calc(4vh + var(--st)) } .vs h2.a { left: max(4vw, calc(var(--sl) + 1vw)) } .vs h2.b { right: max(4vw, calc(var(--sr) + 1vw)) }
+.defter .sayfa { padding-left: max(4vw, calc(var(--sl) + 1vw)) }
+@media (max-aspect-ratio: 1/1) { .levha { top: calc(11vh + var(--st)) } .defter .sayfa { padding-right: 5vw; padding-bottom: calc(3vh + var(--sb)) } }
+
+/* menünün altındaki telefon satırı */
+.ipc { font-size: 15px; opacity: .86; max-width: 34ch }
+.ipc.dik { display: none } @media (orientation: portrait) { .ipc.dik { display: block } }
+
+/* dokunmatik kontrol tablosu */
+.dokt th { border: 0; white-space: nowrap; vertical-align: top; padding: .26em 1.2em .26em 0 } .dokt td { white-space: normal }
+
+/* parmakla rahat basılacak yükseklik */
+@media (pointer: coarse) {
+  .liste button, .cevir button, .devam, .hamleler button { min-height: 44px }
+  .devam, .cevir button { display: inline-grid; align-content: center }
+  .ayar .sat { min-height: 42px }
+}

@@ -4,7 +4,7 @@ const R = {
   gl: null, cv: null, w: 0, h: 0, q: { scale: 1, msaa: 4, refl: .5, shadow: 2048, rays: 1 }, white: null,
   init(cv) {
     const gl = cv.getContext('webgl2', { antialias: false, alpha: false, powerPreference: 'high-performance' }); if (!gl) return false; this.gl = gl; this.cv = cv;
-    if (!gl.getExtension('EXT_color_buffer_float')) { this.lowp = true; gl.getExtension('EXT_color_buffer_half_float'); }
+    if (!gl.getExtension('EXT_color_buffer_float')) this.lowp = !gl.getExtension('EXT_color_buffer_half_float');
     gl.getExtension('OES_texture_float_linear');
     this.maxMS = Math.max(0, ...(gl.getInternalformatParameter(gl.RENDERBUFFER, gl.RGBA16F, gl.SAMPLES) || [0]));
     const P = this.P = {}; const mk = (n, v, f) => P[n] = this.prog(v, f, n);

@@ -1,0 +1,20 @@
+{
+  "name": "Yeditepe: İstanbul dövüş oyunu",
+  "short_name": "Yeditepe",
+  "description": "İstanbul'da geçen, tarayıcıda çalışan 3 boyutlu dövüş oyunu.",
+  "lang": "tr",
+  "start_url": "./",
+  "scope": "./",
+  "id": "./",
+  "display": "fullscreen",
+  "display_override": ["fullscreen", "standalone"],
+  "orientation": "landscape",
+  "background_color": "#0c1030",
+  "theme_color": "#0c1030",
+  "categories": ["games"],
+  "icons": [
+    { "src": "gorsel/simge-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "gorsel/simge-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "gorsel/simge-512-dolu.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
