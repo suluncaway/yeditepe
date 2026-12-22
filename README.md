@@ -40,15 +40,7 @@ Bir kez açtıktan sonra internet olmadan da çalışır.
 
 Bu oyun **Claude** ile, **extrahigh düşünme** modunda, **tek bir prompt** ile yaklaşık **1 saatte** yapıldı. Sonradan ek olarak kanal maskotu (**Piksel**) karakter olarak eklendi.
 
-Oyun motoru, hazır model ya da doku yok. Karakterler, mekânlar ve efektler kodla üretiliyor, WebGL 2 ile çiziliyor. Derleme adımı ve bağımlılık da yok.
-
-Kendi bilgisayarında çalıştırmak için:
-
-```
-node dev/server.js
-```
-
-Sonra tarayıcıda `http://localhost:8347` adresini aç.
+Oyun motoru, hazır model ya da doku yok. Karakterler, mekânlar ve efektler kodla üretiliyor, WebGL 2 ile çiziliyor. Derleme adımı ve bağımlılık da yok. Doğrudan tarayıcıdan oynayabilirsin: https://suluncaway.github.io/yeditepe/
 
 | Dosya | İçinde ne var |
 | --- | --- |
