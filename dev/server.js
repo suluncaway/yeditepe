@@ -1,0 +1,4 @@
+// geliştirme sunucusu: node dev/server.js
+const http = require('http'), fs = require('fs'), path = require('path'), root = path.join(__dirname, '..');
+const T = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.png': 'image/png' };
+http.createServer((q, s) => { const p = path.normalize(path.join(root, decodeURIComponent(q.url.split('?')[0]))); if (!p.startsWith(root)) { s.writeHead(403); return s.end(); } fs.readFile(p.endsWith(path.sep) ? p + 'index.html' : p, (e, d) => { if (e) { s.writeHead(404); return s.end('yok'); } s.writeHead(200, { 'Content-Type': T[path.extname(p)] || (p.endsWith(path.sep) ? T['.html'] : 'application/octet-stream'), 'Cache-Control': 'no-store' }); s.end(d); }); }).listen(8347, '127.0.0.1', () => console.log('http://localhost:8347'));

@@ -1,0 +1,11 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><title>mekân</title><style>html,body{margin:0;height:100%;background:#111}canvas{width:100vw;height:100vh;display:block}</style></head><body><canvas id="c"></canvas>
+<script src="../js/math.js"></script><script src="../js/sculpt.js"></script><script src="../js/roster-sculpt.js"></script><script src="../js/shaders.js"></script><script src="../js/gl.js"></script><script src="../js/rig.js"></script><script src="../js/faces.js"></script><script src="../js/models.js"></script><script src="../js/builder.js"></script><script src="../js/stages.js"></script>
+<script>
+let S = { env: null, world: [], chars: [], time: 0, post: {}, cam: { eye: [0, 1.35, 6.2], at: [0, 1.15, 0], fov: 36 }, partN: 0, trails: [] };
+async function st(id, a = 'selim', b = 'riza', t = 6, cam) {
+  const J = []; for (const c of [a, b]) if (!Models.chars[c]) J.push({ k: 'c', i: c }); if (!Models.crowd.length) { for (let i = 0; i < 5; i++) J.push({ k: 'q', i, lod: 1.9 }); for (const p of ['kedi', 'medusaTas']) J.push({ k: 'p', i: p }); } if (J.length) await Models.load(J);
+  const t0 = performance.now(); Stage.load(id, S); const ms = performance.now() - t0; S.time = t; Stage.update(t, 0); const F = [[a, -1.15, 1], [b, 1.15, -1]].map(([id, x, f]) => { const m = Models.chars[id], r = new Rig(m); for (let k = 0; k < 40; k++) r.solve(pose({}), { x, y: 0, z: 0, face: f, t: k / 60, wind: 1 }); return { mesh: m.mesh, bones: r.tex, world: r.world, mirror: r.mirror, face: m.face, faceP: m.faceP, oil: id === 'bekir' ? 1 : 0 }; });
+  S.chars = F.concat(S.stageChars); S.blobs = [-1.15, 0, 1, 0, 1.15, 0, 1, 0]; if (cam) S.cam = cam; R.render(S); R.render(S); let tr = 0; S.world.forEach(m => tr += m.n / 3); return id + ' ' + Math.round(ms) + 'ms üçgen ' + tr;
+}
+R.init(document.getElementById('c')); window.ready = 1;
+</script></body></html>
