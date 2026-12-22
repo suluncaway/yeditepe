@@ -55,6 +55,10 @@ const Q = {
     if (d > .9995) { w0 = 1 - t; w1 = t * s; } else { const th = Math.acos(d), sn = Math.sin(th); w0 = Math.sin((1 - t) * th) / sn; w1 = s * Math.sin(t * th) / sn; }
     return Q.norm([a[0] * w0 + b[0] * w1, a[1] * w0 + b[1] * w1, a[2] * w0 + b[2] * w1, a[3] * w0 + b[3] * w1]);
   },
+  ara(a, b, t) { // yarım küre seçmeyen slerp: işaret çağıranın elinde
+    const d = clamp(a[0] * b[0] + a[1] * b[1] + a[2] * b[2] + a[3] * b[3], -1, 1), th = Math.acos(d), sn = Math.sin(th); if (sn < .02) return d > 0 ? Q.norm([0, 1, 2, 3].map(i => a[i] + (b[i] - a[i]) * t)) : (t > .5 ? b : a).slice();
+    const w0 = Math.sin((1 - t) * th) / sn, w1 = Math.sin(t * th) / sn; return Q.norm([a[0] * w0 + b[0] * w1, a[1] * w0 + b[1] * w1, a[2] * w0 + b[2] * w1, a[3] * w0 + b[3] * w1]);
+  },
   arc(a, b) { // a birim vektörünü b'ye taşıyan en kısa dönüş
     const d = v3.dot(a, b);
     if (d < -.9999) { let ax = v3.cross([1, 0, 0], a); if (v3.len(ax) < .01) ax = v3.cross([0, 0, 1], a); ax = v3.norm(ax); return [ax[0], ax[1], ax[2], 0]; }

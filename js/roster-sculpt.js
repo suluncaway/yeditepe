@@ -1,4 +1,4 @@
-// YEDİTEPE — 14 dövüşçünün, seyircilerin ve fırlatılan eşyaların heykelleri.
+// YEDİTEPE — 15 dövüşçünün, seyircilerin ve fırlatılan eşyaların heykelleri.
 // SculptCore gibi bu da tek fonksiyon: Web Worker içinde de çalışır.
 function SculptRoster(G) {
   'use strict';
@@ -276,6 +276,42 @@ function SculptRoster(G) {
     return S;
   };
 
+  // ---------------- PİKSEL: konuk usta, "Kısa Sinyal"in fare imleci ----------------
+  // Mürekkeple çizilmiş gibi durur: düz renk, tarama çizgisi, kalın espresso kontur. 4 parmaklı, eldivensiz.
+  RS.piksel = () => {
+    const S = human({ sw: .178, hw: .09, ll: .82, tl: .95, al: .9, mus: .8, arm: .9, leg: .95, neck: .9, hand: 1.3, foot: 1.42, ears: 0 }), T = tools(S), J = S.J, HP = S.HP, hs = 1.3;
+    const AMB = '#F0924A', ZEY = '#757A4B', ESP = '#46352A', KRM = '#FFF8EC', I = { pat: 'ink', rough: .9, spec: 0 }, zs = (q, s) => { q.p4 = s; return q; };
+    // imleç kafa: öne eğik ön yüz, iki yan yüz, dikçe arka yüz; hepsi düzlem kesişimi
+    const yb = 1.433, H = .517, P3 = (n, p) => { const l = hypot(...n), m = n.map(v => v / l); return K(pln(m, -(m[0] * p[0] + m[1] * p[1] + m[2] * p[2])), .009); };
+    S.part({ ...I, n: 'imlec', col: AMB, pat: 'inkface', res: .0062, k: .012, ws: .03 }, box('head', [0, 1.69, 0], [.3, .3, .24], .002), P3([0, .435, 1], [0, yb, .165]), P3([0, .097, -1], [0, yb, -.14]), mir(P3([1, .4864, .131], [.222, yb, .165])),
+      mir(sub(box('', [.1187, 1.3735, 0], [.158, .1, .4], .001, [0, 0, -18.26]), .008)), K(box('head', [0, 1.47, .028], [.064, .06, .047], .012), .01), K(box('neck', [0, 1.36, .024], [.061, .09, .044], .012), .02));
+    // kapüşonlu üst
+    S.part({ ...I, n: 'ust', col: ZEY, k: .035, ws: .03, amp: .008, disp: T.fold(.0042, 21, 12) }, ell('chest', [0, 1.13, -.012], [.2, .185, .142]), ell('spine', [0, .975, .002], [.216, .19, .16]), ell('root', [0, .87, .008], [.222, .125, .172]), mir(cap('chest', [.05, 1.232, -.018], [.155, 1.222, -.01], .082, .076)), mir(cap('uarmL', J.shL, J.elL, .086, .09), cap('farmL', J.elL, T.arm(1.66), .09, .082), ell('farmL', T.arm(1.5), [.094, .088, .092])), above(.8), below(1.33));
+    S.part({ ...I, n: 'etekrib', col: '#676C41', ps: 2, k: .01 }, zs(cyl('root', [0, .787, .008], .207, .212, .034, .016), .8));
+    S.part({ ...I, n: 'manset', col: '#676C41', ps: 3, k: .01, res: .0085 }, T.cuff(1.8, .056, .034, .014));
+    S.part({ ...I, n: 'cep', col: ZEY, k: .012, res: .0095, ws: .04 }, box('spine', [0, .915, .128], [.128, .083, .058], .026, [-4, 0, 0], -.2));
+    // kapüşon: önde V yaka, arkada torba
+    S.part({ ...I, n: 'kapuson', col: ZEY, k: .03, res: .0098, amp: .006, disp: T.fold(.0034, 26, 15) }, mir(tube('chest', [[0, 1.292, .142], [.058, 1.316, .13], [.118, 1.35, .075], [.152, 1.372, -.01], [.135, 1.39, -.1], [0, 1.4, -.16]], .034, .046, 3, .02)), ell('chest', [0, 1.33, -.175], [.18, .1, .1]), ell('chest', [0, 1.25, -.14], [.14, .08, .085]), sub(ell('', [0, 1.45, -.05], [.12, .11, .13]), .02));
+    S.part({ ...I, n: 'halka', col: KRM, res: .005, k: .003 }, mir(tor('chest', [.05, 1.274, .186], .0135, .006, [72, 14, 0])));
+    const ip = [[.05, 1.27, .19], [.054, 1.225, .194], [.056, 1.17, .194], [.056, 1.115, .194]]; for (const s of [1, -1]) S.chain('bag' + (s > 0 ? 'L' : 'R'), 'chest', ip.map(p => [p[0] * s, p[1], p[2]]), { stiff: .16, damp: .86, grav: .5 });
+    S.part({ ...I, n: 'bagcik', col: KRM, res: .0052, k: .004 }, mir(tube(t => 'bagL' + min(2, Math.floor(t * 3)), ip, .0112, .0122, 3, .004)));
+    // eller: üç kalın parmak + başparmak
+    const el = [], p = (a, b, r1, r2, k = .004) => el.push(cap('handL', HP(...a), HP(...b), r1 * hs, r2 * hs, k)); p([-.035, 0, 0], [.03, 0, 0], .026, .031, .02); for (let i = 0; i < 3; i++) { const b = .028 - i * .0275, l = i === 2 ? .92 : 1; p([.02, b * .8, 0], [.074, b, .002], .02, .0205, .013); p([.08 * l, b, 0], [.091 * l, b, .031], .0176, .017, .003); p([.091 * l, b, .031], [.054, b * .95, .041], .017, .016, .003); } p([.026, .036, .012], [.052, .049, .034], .0188, .0172, .009); p([.052, .049, .034], [.082, .016, .058], .0168, .0148, .005);
+    S.part({ ...I, n: 'el', col: AMB, res: .0066, k: .006, ws: .012 }, mir(el));
+    // bol eşofman altı
+    S.part({ ...I, n: 'pants', col: ESP, k: .035, ws: .026, amp: .01, disp: T.fold(.0052, 19, 13) }, S.shell('pelvis', .018), S.shell('thigh', .026), S.shell('shin', .034), mir(ell('shinL', [J.anL[0], .235, -.006], [.09, .088, .09]), ell('shinL', [J.knL[0], .4, .01], [.092, .1, .092])), above(.165), below(.86));
+    S.part({ ...I, n: 'bilek', col: '#3A2B22', ps: 4, k: .01, res: .0085 }, mir(cyl('shinL', [J.anL[0], .14, -.012], .06, .064, .034, .014)));
+    // iri spor ayakkabı
+    const x = J.anL[0], q = S.o.foot;
+    S.part({ ...I, n: 'ayak', col: ESP, res: .008, k: .016 }, S.shell('foot', .012), mir(tor('footL', [x, .102, -.014], .05, .017)), above(.026));
+    S.part({ ...I, n: 'burun', col: KRM, res: .0075, k: .01 }, mir(ell('footL', [x + .009, .034, .117 * q], [.056 * q, .036, .056 * q]), cap('footL', [x + .002, .118, .03], [x + .006, .078, .098], .021, .026)), above(.024));
+    S.part({ ...I, n: 'bagcikA', col: KRM, res: .0056, k: .003 }, mir([0, 1, 2].map(i => cap('footL', [x - .03, .1 - i * .013, .052 + i * .024], [x + .036, .1 - i * .013, .052 + i * .024], .0085))));
+    S.part({ ...I, n: 'serit', col: AMB, res: .0058, k: .003 }, mir([-1, 1].flatMap(s => [0, 1].map(i => box('footL', [x + s * (.05 * q - .004), .058, -.004 + i * .026], [.0085, .036, .0062], .004, [-24, 0, s * 9])))));
+    S.part({ ...I, n: 'taban', col: KRM, res: .0082, k: .012 }, mir(box('footL', [x, .02, -.028 * q], [.047 * q, .02, .054 * q], .016), box('footL', [x + .006, .02, .078 * q], [.055 * q, .02, .09 * q], .018)), above(0));
+    S.meta.face = [0, 1.622, .178]; S.meta.headTop = 1.95; S.meta.ink = 1;
+    return S;
+  };
+
   // ---------------- seyirciler ----------------
   const CR = [];
   const person = (o, sk, cl) => () => { const S = human(o), T = tools(S), J = S.J; S.part({ n: 'sk', col: sk, ...SK }, S.shell('neck farm hand head', 0)); hairCap(S, T, cl.hair, { low: .04, p: { res: .012 } }); S.part({ n: 'top', col: cl.top, col2: cl.top2 || '#fff', pat: cl.pat || 'cloth', ps: cl.ps || 2, k: .03 }, S.shell('torso pelvis', .02), T.sleeve(1.8, .084, .07, .056), below(J.neck + .02), above(.88)); pants(S, { col: cl.bot, pat: 'denim', inf: .018, bot: .08 }); shoes(S, cl.shoe || '#222', '#111'); if (cl.x) cl.x(S, T, J); return S; };
@@ -301,6 +337,13 @@ function SculptRoster(G) {
   PR.kedi = ob(S => { const c = '#c98544'; S.part({ col: c, col2: '#6d3a14', pat: 'fur', ps: 3, rough: .9, res: .011, k: .025, paint: (x, y, z) => y < .12 && z > .02 ? [245, 232, 212] : [201, 133, 68] }, cap('o', [0, .19, -.12], [0, .21, .1], .07, .062), ell('o', [0, .3, .18], [.066, .058, .06]), ell('o', [0, .28, .225], [.03, .024, .025]), mir(cap('o', [.036, .34, .17], [.05, .395, .165], .022, .004)), mir(cap('o', [.04, .16, .1], [.045, .02, .17], .024, .02), cap('o', [.045, .16, -.13], [.05, .02, -.2], .03, .02)), tube('o', [[0, .22, -.18], [0, .3, -.27], [.02, .4, -.3], [.02, .48, -.26]], .02, .018, 3)); S.part({ col: '#7dff5a', pat: 'glow', emis: 2, res: .006 }, mir(ell('o', [.027, .312, .232], [.012, .011, .008]))); });
   PR.marti = ob(S => { S.part({ col: '#f7f8fa', pat: 'plain', rough: .7, res: .011, k: .02, paint: (x, y, z) => abs(x) > .34 ? [40, 44, 52] : y > .02 && abs(x) > .05 ? [168, 178, 190] : [247, 248, 250] }, ell('o', [0, 0, 0], [.055, .05, .15]), ell('o', [0, .035, .15], [.036, .036, .042]), box('o', [0, 0, -.17], [.05, .007, .05], .006), mir(tube('o', [[.03, .02, .02], [.18, .09, .03], [.34, .06, -.02], [.46, .0, -.08]], .02, .006, 4).map(q => { q.k = .03; return q; }), box('o', [.16, .06, -.02], [.12, .007, .055], .006, [0, 0, 18]), box('o', [.33, .055, -.05], [.09, .006, .038], .005, [0, 14, -14]))); S.part({ col: '#f5a623', pat: 'plain', res: .007 }, cap('o', [0, .03, .185], [0, .02, .235], .012, .005)); S.part({ col: '#111', res: .006, spec: 1, rough: .1 }, mir(ell('o', [.03, .045, .165], .007))); });
   PR.medusaTas = () => { const S = human({ fem: 1, hs: 1, jaw: .95, ears: 0, nose: 1.05 }), T = tools(S); S.part({ col: '#a59a82', col2: '#5f6b52', pat: 'stone', res: .007, k: .014, ws: 1 }, S.shell('head', 0).filter(q => q.op === 0 || 1), T.he([0, .155, -.02], [.086, .092, .1]), mir(T.htube([[.02, .235, .04], [.06, .26, .03], [.1, .24, .02], [.125, .19, .03], [.11, .15, .05]], .019, .012, 3), T.htube([[.06, .22, .03], [.105, .17, .02], [.13, .11, .02], [.115, .06, .035], [.135, .03, .04]], .02, .012, 3), T.htube([[.07, .13, .0], [.105, .08, .0], [.1, .02, .015], [.12, -.03, .03]], .02, .012, 3)), mir(T.he([.031, .117, .082], [.017, .0085, .008]))); const c = S.hd(0, .1, 0); S.bones = [{ n: 'o', p: -1, pos: [0, 0, 0] }]; S.bi = { o: 0 }; for (const P of S.parts) for (const q of P.prims) { q.bn = q.bn ? 'o' : ''; q.x -= c[0]; q.y -= c[1]; q.z -= c[2]; } S.chains = []; S.meta = { scale: 1 }; return S; };
+  PR.imlec = ob(S => { // fare imleci: ucu sol üstte, ortası sıfırda
+    const s = .42, p = (x, y) => [(x - .27) * s, (y + .52) * s], A = p(0, 0), B = p(0, -1), C = p(.72, -.7), M = p(.235, -.775), O = p(.2, -.55);
+    const ke = (a, b) => { let n = [b[1] - a[1], a[0] - b[0]]; const l = hypot(n[0], n[1]), sg = (O[0] - a[0]) * n[0] + (O[1] - a[1]) * n[1] > 0 ? -1 : 1; n = n.map(v => v / l * sg); return K(pln([n[0], n[1], 0], -(n[0] * a[0] + n[1] * a[1])), .006); };
+    const oy = (u, v) => { const l = hypot(u[0] - M[0], u[1] - M[1]), d = [(u[0] - M[0]) / l, (u[1] - M[1]) / l], n = [d[1] * v, -d[0] * v], h = .12; return sub(box('', [M[0] + (d[0] + n[0]) * h, M[1] + (d[1] + n[1]) * h, 0], [h, h, .2], .001, [0, 0, atan2(d[1], d[0]) * 180 / PI]), .004); };
+    const k0 = p(.3, -.7), k1 = p(.47, -1.1), kr = atan2(k1[1] - k0[1], k1[0] - k0[0]) * 180 / PI;
+    S.part({ col: '#F0924A', pat: 'ink', rough: .9, spec: 0, res: .0085, k: .006 }, box('o', [0, 0, 0], [.2, .24, .036], .006), ke(A, B), ke(B, C), ke(C, A), oy(B, -1), oy(C, 1), box('o', [(k0[0] + k1[0]) / 2, (k0[1] + k1[1]) / 2, 0], [.093, .034, .036], .006, [0, 0, kr]));
+  });
   PR.vapur = null;
   PR.bavul = ob(S => { S.part({ col: '#7a4524', pat: 'leather', res: .015 }, box('o', [0, 0, 0], [.2, .14, .07], .03)); });
   PR.davul = ob(S => { S.part({ col: '#a81a24', col2: '#e3b04b', pat: 'cini', ps: 2, res: .02, k: .004 }, cyl('o', [0, 0, 0], .28, .28, .17, .01, [90, 0, 0])); S.part({ col: '#f5ecd6', pat: 'plain', res: .02 }, cyl('o', [0, 0, 0], .262, .262, .185, .01, [90, 0, 0])); S.part({ col: '#e3b04b', pat: 'metal', rough: .3, spec: 1, res: .016 }, tor('o', [0, 0, .165], .28, .016, [90, 0, 0]), tor('o', [0, 0, -.165], .28, .016, [90, 0, 0])); });

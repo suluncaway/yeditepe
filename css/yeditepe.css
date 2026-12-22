@@ -27,16 +27,19 @@ kbd { display: inline-block; min-width: 1.7em; padding: .08em .42em .12em; borde
 .yukle p { font-size: clamp(16px, calc(var(--u) * 1.7), 26px); min-height: 1.4em }
 
 /* yıldız-haç çini döşemesi */
-.cini { --w: clamp(44px, calc(var(--u) * 7.7), 132px); display: grid; grid-template-columns: repeat(7, var(--w)); position: relative; background: var(--turkuaz); padding: calc(var(--w) * .06); box-shadow: 0 0 0 .22em var(--fildisi), 0 0 0 .5em var(--kobalt), 0 .9em 1.6em .4em rgba(4, 6, 24, .55) }
+.cini { --w: clamp(44px, calc(var(--u) * 7.7), 132px); display: grid; grid-template-columns: repeat(7, var(--w)) calc(var(--w) * 1.36); position: relative; background: var(--turkuaz); padding: calc(var(--w) * .06); box-shadow: 0 0 0 .22em var(--fildisi), 0 0 0 .5em var(--kobalt), 0 .9em 1.6em .4em rgba(4, 6, 24, .55) }
 .cini::before { content: ''; position: absolute; inset: calc(var(--w) * .06); background: radial-gradient(circle at 50% 50%, var(--fildisi) 0 4.5%, var(--kobalt) 5% 10.5%, transparent 11%) calc(var(--w) * .5) calc(var(--w) * .5) / var(--w) var(--w) }
 .yildiz { width: var(--w); height: var(--w); position: relative; display: block }
+.cini::after { content: ''; position: absolute; top: 0; bottom: 0; right: 0; width: calc(var(--w) * 1.42); background: var(--turkuaz) }
+.yildiz.konuk { grid-area: 1 / 8 / 3 / 9; width: calc(var(--w) * 1.36); height: calc(var(--w) * 1.36); align-self: center; z-index: 1 }
+.kunye { font-size: .78em; opacity: .72; margin: 1em 0 0; max-width: 34em }
 .yildiz::before, .yildiz span { position: absolute; inset: 1.5%; clip-path: var(--star); content: '' }
 .yildiz::before { background: var(--fildisi) }
 .yildiz span { inset: 6%; background: var(--k, var(--kobalt)); overflow: hidden; transition: inset .1s }
 .yildiz span canvas { position: absolute; width: 100%; height: 100%; object-fit: cover }
 .yildiz.bos span { background: #13194a }
 .yildiz .muhur { position: absolute; right: 9%; bottom: 7%; width: 24%; height: 24%; background: var(--limon); clip-path: var(--star); inset: auto 9% 7% auto }
-.yildiz.s0, .yildiz.s1 { z-index: 3; transform: scale(1.22) }
+.yildiz.s0, .yildiz.s1 { z-index: 3; transform: scale(1.22); filter: drop-shadow(0 0 1px var(--gece)) drop-shadow(0 3px 0 rgba(9, 10, 38, .7)) } .yildiz.konuk.s0, .yildiz.konuk.s1 { transform: scale(1.1) }
 .yildiz.s0::before { background: var(--turkuaz); inset: -5% } .yildiz.s1::before { background: var(--mercan); inset: -5% }
 .yildiz.s0.s1::before { background: linear-gradient(90deg, var(--turkuaz) 50%, var(--mercan) 50%) }
 .yildiz b { position: absolute; top: -7%; font: 400 calc(var(--w) * .2)/1.5 var(--slab); min-width: 1.6em; text-align: center; padding: 0 .3em; color: var(--fildisi); z-index: 4 }

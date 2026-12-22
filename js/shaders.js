@@ -38,7 +38,7 @@ SH.shadowFS = `#version 300 es
 precision mediump float;void main(){}`;
 SH.outFS = `#version 300 es
 precision highp float;in vec3 vP,vN,vR,vRN;in vec4 vC,vC2,vM;uniform vec3 uOutCol;uniform vec4 uFxA;out vec4 o;
-void main(){vec3 c=pow(max(vC.rgb,0.),vec3(2.2));c=mix(c*.10,uOutCol,.35);if(vM.x>16.5&&vM.x<17.5)c=pow(max(vC.rgb,0.),vec3(2.2))*1.6;if(vM.x>15.5&&vM.x<16.5)c=vec3(.03,.10,.16);c=mix(c,uFxA.rgb,uFxA.a);o=vec4(c,0.);}`;
+void main(){vec3 c=pow(max(vC.rgb,0.),vec3(2.2));c=mix(c*.10,uOutCol,.35);if(vM.x>16.5&&vM.x<17.5)c=pow(max(vC.rgb,0.),vec3(2.2))*1.6;if(vM.x>15.5&&vM.x<16.5)c=vec3(.03,.10,.16);if(vM.x>24.5)c=vec3(.0137,.0056,.0018);c=mix(c,uFxA.rgb,uFxA.a);o=vec4(c,0.);}`;
 SH.charFS = `#version 300 es
 precision highp float;precision highp int;
 in vec3 vP,vN,vR,vRN;in vec4 vC,vC2,vM;out vec4 o;
@@ -48,7 +48,7 @@ vec3 lin(vec3 c){return pow(max(c,0.),vec3(2.2));}
 void main(){
 int pat=int(vM.x+.5);float rough=clamp(vM.y,0.,1.),spec=clamp(vM.z,0.,1.),emi=max(vM.w,0.),ps=vC2.a*8.,ao=clamp(vC.a,0.,1.);vec3 a=lin(vC.rgb),b=lin(vC2.rgb),N=normalize(vN+vec3(0.,1e-4,0.)),V=normalize(uEye-vP),R=vR;vec3 bn=vec3(0);float metal=0.,sss=0.,hair=0.;vec3 emC=vec3(0);
 float wr=0.;
-bool fc0=pat==2||pat==24;if(pat==24)pat=11;if(pat==1||pat==2){sss=uFaceP.w>1.?0.:1.;float n=vn3(R*70.);a*=.94+.12*n;float r=vn3(R*9.);a=mix(a,a*vec3(1.08,.9,.86),r*.5);bn=(vec3(vn3(R*210.),vn3(R*210.+9.),vn3(R*210.+17.))-.5)*.10;
+bool fc0=pat==2||pat==24||pat==26,ink=pat>24;if(pat==25)wr=.75;if(pat==24)pat=11;if(pat==1||pat==2){sss=uFaceP.w>1.?0.:1.;float n=vn3(R*70.);a*=.94+.12*n;float r=vn3(R*9.);a=mix(a,a*vec3(1.08,.9,.86),r*.5);bn=(vec3(vn3(R*210.),vn3(R*210.+9.),vn3(R*210.+17.))-.5)*.10;
 }
 else if(pat==3){float w=sin(R.x*900.)*sin(R.y*900.);a*=.96+.05*w;wr=1.;}
 else if(pat==4){float s=smoothstep(.45,.55,abs(fract(R.y*ps*10.)-.5)*2.);a=mix(a,b,s);wr=1.;}
@@ -93,6 +93,17 @@ vec3 col=a*(1.-metal*.75)*dif*aoTint;
 vec3 rf=reflect(-V,N);float fr=pow(1.-ndv,5.);col+=envCol(rf,rough)*mix(F0,vec3(1.),fr*.35*(1.-rough))*mix(.35*spec,1.35,metal)*ao;
 float rim=pow(1.-ndv,2.6)*smoothstep(-.45,.45,dot(N,uRimDir));rim=smoothstep(.12,.5,rim);col+=uRimCol*rim*(.25+a*1.1)*mix(.5,1.,ao);
 col+=sc+emC;if(pat!=17)col+=a*emi;
+// mürekkep: düz renk, ışığa göre kalınlaşan tarama çizgisi, benek
+if(ink){const vec3 W=vec3(.3,.5,.2);float E0=dot(uSunCol,W)*.62+dot(uSkyCol,W)*.6,li=dot(dif,W)/max(E0,.02);float on=pat==26?smoothstep(.6,.82,vRN.z):0.;
+float dk=max(1.-smoothstep(.34,1.02,li),(1.-ao)*.85)*(1.-.8*on);dk=max(dk,smoothstep(.25,.8,-vRN.y)*.72);float EK=max(E0,.92);dk=min(dk,mix(.70,1.,smoothstep(.55,.88,E0)));
+// tarama yönü yüzeye en dik düzlemden seçilir, yoksa çizgiler ağaç halkasına döner
+vec3 d1=vec3(.54,.73,.42),d2=vec3(.54,.73,-.42),d3=vec3(.70,.05,.71);float q1=abs(dot(vRN,d1)),q2=abs(dot(vRN,d2)),q3=abs(dot(vRN,d3))+.12;vec3 hd=q1<q2&&q1<q3?d1:q2<q3?d2:d3,hc=normalize(cross(hd,vRN+vec3(1e-4)));hc=normalize(hc+hd*.55);
+float s1=dot(R,hd)/.0128+(vn3(R*31.)-.5)*.5,s2=dot(R,hc)/.0128+(vn3(R*31.+9.)-.5)*.5;float a1=fwidth(s1),a2=fwidth(s2);
+float t1=clamp(dk*.40,0.,.36)*(.72+.56*vn3(R*vec3(60.,18.,60.))),t2=clamp((dk-.62)*.62,0.,.24);float k1=smoothstep(t1+a1*.7,t1-a1*.7,abs(fract(s1)-.5))*smoothstep(.10,.26,dk),k2=smoothstep(t2+a2*.7,t2-a2*.7,abs(fract(s2)-.5))*smoothstep(.62,.72,dk);
+k1=mix(k1,t1*1.7*smoothstep(.10,.26,dk),smoothstep(.32,.62,a1));k2=mix(k2,t2*1.7,smoothstep(.32,.62,a2));float kk=max(k1,k2)*.93;
+vec3 q=R/.017,c=floor(q);float nk=smoothstep(.15,.09,length(fract(q)-.5-(vec3(h31(c),h31(c+5.),h31(c+9.))-.5)*.6))*step(.52,h31(c+2.))*(1.-smoothstep(.35,.8,fwidth(q.y)));kk=max(kk,nk*(.55+.3*on));
+if(ps>1.5){float g=ps<2.5?atan(R.x,R.z-.008)*15.:ps<3.5?atan(R.z-.005,abs(R.x)*.743+R.y*.669-.956)*3.2:atan(abs(R.x)-.114,R.z+.012)*3.2;float ag=min(fwidth(g),.5);kk=max(kk,smoothstep(.16+ag,.16-ag,abs(fract(g)-.5))*.9);}
+vec3 tn=mix(vec3(1.),dif/max(dot(dif,W),.001),.38);col=a*tn*EK*mix(.46,.70,smoothstep(.40,.50,li));col+=a*uRimCol*rim*.30+emC;col=mix(col,vec3(.0137,.0056,.0018)*(.6+E0*.4),kk);}
 col=mix(col,uFxA.rgb*(1.+1.5*pow(1.-ndv,1.5)),uFxA.a);
 col+=uFxB.z*vec3(1.,.72,.2)*pow(1.-ndv,1.8)*1.8;
 if(uIsRefl>.5&&vP.y<uFxB.w)discard;

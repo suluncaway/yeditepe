@@ -52,6 +52,8 @@ class Rig {
       const r = ik2(A, T, K.th, K.sn, pole), d1 = v3.norm(v3.sub(r[0], A)), d2 = v3.norm(v3.sub(r[1], r[0])); p[ti] = A; p[si] = r[0]; p[fi] = r[1]; q[ti] = Q.mul(frameQ(d1, r[2]), K.fT); q[si] = Q.mul(frameQ(d2, r[2]), K.fS);
       const flat = Q.mul(Bq, Q.mul(Q.axis(0, 1, 0, -fy), Q.axis(1, 0, 0, P[31 + j]))), fol = Q.mul(q[si], Q.axis(1, 0, 0, 28 + P[31 + j])), lift = sstep(.07, .3, P[o + 1]); q[fi] = Q.slerp(flat, fol, lift);
     }
+    // düşüş fiziği varsa kemikleri o yazar; poz kaynağı değişince eski duruştan yumuşak geçilir
+    if (this.dus) this.dus.coz(this); if (this.mix) this.mixT(X); if (this.sakla) { this.son = { q: this.q.map(v => v.slice()), r: this.p[I.root].slice(), y: X.y / this.scale }; }
     // yaylı zincirler
     const sc = this.scale, mvz = clamp((X.x - this.wx) * X.face / sc, -.12, .12), mvy = clamp((X.y - this.wy) / sc, -.12, .12); this.wx = X.x; this.wy = X.y; const wind = X.wind || 0, tm = X.t || 0;
     const caps = this.ch.some(c => c.col) ? ['thighL', 'thighR', 'shinL', 'shinR'].map((n, i) => { const a = p[I[n]], b = p[I[['shinL', 'shinR', 'footL', 'footR'][i]]]; return [a, b, i < 2 ? .098 : .062, i < 2 ? .068 : .05]; }) : null;
@@ -79,5 +81,7 @@ class Rig {
     const f = X.face, yw = (X.yaw || 0) * D2R, cy = Math.cos(yw), sy = Math.sin(yw), W = this.world; // yerel z -> dünya x*face, yerel x -> dünya -z
     const ax = [0, 0, -1], az = [f, 0, 0]; const ry = v => [v[0] * cy + v[2] * sy, v[1], -v[0] * sy + v[2] * cy]; const A = ry(ax), C = ry(az); W[0] = A[0] * sc; W[1] = 0; W[2] = A[2] * sc; W[4] = 0; W[5] = sc; W[6] = 0; W[8] = C[0] * sc; W[9] = 0; W[10] = C[2] * sc; W[12] = X.x; W[13] = X.y; W[14] = X.z || 0; W[15] = 1; this.mirror = f < 0;
   }
+  karis(n) { if (this.son) this.mix = { ...this.son, n, t: 0 }; }
+  mixT() { const m = this.mix, q = this.q, p = this.p, w = 1 - sstep(0, 1, ++m.t / m.n); if (m.t >= m.n) { this.mix = null; return; } const A = this.anaK || (this.anaK = ['root', 'spine', 'chest', 'neck', 'head', 'uarmL', 'farmL', 'handL', 'uarmR', 'farmR', 'handR', 'thighL', 'shinL', 'footL', 'thighR', 'shinR', 'footR'].map(k => [this.idx[k], this.bones[this.idx[k]].p])); if (!m.yon) m.yon = A.map(([i]) => { const a = q[i], b = m.q[i]; return a[0] * b[0] + a[1] * b[1] + a[2] * b[2] + a[3] * b[3] < 0 ? b.map(v => -v) : b.slice(); }); if (!m.on) m.on = A.map(([i]) => q[i].slice()); A.forEach(([i, j], k) => { let u = q[i]; const e = m.on[k]; if (u[0] * e[0] + u[1] * e[1] + u[2] * e[2] + u[3] * e[3] < 0) u = u.map(v => -v); m.on[k] = u; q[i] = Q.ara(u, m.yon[k], w); p[i] = k ? v3.add(p[j], Q.rot(q[j], v3.sub(this.bones[i].pos, this.bones[j].pos))) : v3.lerp(p[i], m.r, w); }); }
   at(bone, off) { const i = this.idx[bone]; let v = this.p[i]; if (off) v = v3.add(v, Q.rot(this.q[i], v3.sub(off, this.bones[i].pos))); const m = this.world; return [m[0] * v[0] + m[4] * v[1] + m[8] * v[2] + m[12], m[1] * v[0] + m[5] * v[1] + m[9] * v[2] + m[13], m[2] * v[0] + m[6] * v[1] + m[10] * v[2] + m[14]]; }
 }

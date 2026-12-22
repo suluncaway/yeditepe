@@ -15,8 +15,9 @@ const Models = {
     if (bad.length || q.length) await local(bad.concat(q));
   },
   put(j, r) {
-    const m = { id: j.i, mesh: R.charMesh(r), bones: r.bones, chains: r.chains, meta: r.meta, nv: r.pos.length / 3 };
+    const m = { id: j.i, mesh: R.charMesh(r), bones: r.bones, chains: r.chains, meta: r.meta, out: r.meta && r.meta.ink ? 2.3 : 1, nv: r.pos.length / 3 };
     for (const s of ['R', 'L']) { const hi = r.bones.findIndex(b => b.n === 'hand' + s); if (hi < 0) continue; const h = r.bones[hi].pos; let bd = 0, bp = h; for (let i = 0; i < r.pos.length; i += 3) { const v = i / 3 * 4; if (r.bi[v] !== hi || r.bw[v] < 200) continue; const dx = r.pos[i] - h[0], dy = r.pos[i + 1] - h[1], dz = r.pos[i + 2] - h[2], dd = dx * dx + dy * dy + dz * dz; if (dd > bd) { bd = dd; bp = [r.pos[i], r.pos[i + 1], r.pos[i + 2]]; } } m['tip' + s] = bp; }
+    if (j.k === 'c') { const kal = (ad, y0, y1) => { const S = ad.map(n => r.bones.findIndex(b => b.n === n)), L = []; for (let i = 0; i < r.pos.length; i += 9) { const v = i / 3 * 4; if (S.includes(r.bi[v]) && r.pos[i + 1] > y0 && r.pos[i + 1] < y1) L.push(Math.abs(r.pos[i + 2])); } L.sort((a, b) => a - b); return L.length ? L[L.length * .8 | 0] : 0; }; m.rad = { govde: clamp(kal(['chest', 'spine', 'root'], .7, 1.5) * .92, .1, .24), kafa: clamp(kal(['head'], 1.3, 2.4) * .95, .09, .18) }; }
     if (j.k === 'c') { const f = Faces.make(j.i); if (f) { m.face = R.canvasTex(f, true); const a = r.meta.face; m.faceP = [a[0], a[1], a[2], FACES[j.i].led ? 2.6 : FACES[j.i].glow ? .8 : 0]; } this.chars[j.i] = m; }
     else if (j.k === 'p') this.props[j.i] = m; else { const a = r.meta && r.meta.face; if (a) { m.face = R.canvasTex(Faces.make('q' + j.i), true); m.faceP = [a[0], a[1], a[2], 0]; } this.crowd[j.i] = m; }
   },

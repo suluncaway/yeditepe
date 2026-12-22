@@ -15,6 +15,7 @@ const FACES = {
   nefes: { iris: '#4a3520', brow: ['#332a24', 10, -.06], lip: '#a3604c', w: 1, h: .74, wr: .25, kohl: 1 },
   leyla: { iris: '#7a3fd0', brow: ['#1a1220', 9, .22], lip: '#d01f6e', lipF: 1, lash: 1.2, w: 1.18, h: 1.14, tilt: 5, shade: '#7a1a5c', kohl: 1, star: 1 },
   metro: { led: 1 },
+  piksel: { ink: 1 },
   // seyirciler
   q0: { iris: '#3a2414', brow: ['#1c1512', 13, .06], lip: '#a05a46', stub: .5, w: 1, h: .92 },
   q1: { iris: '#4a3a1e', brow: ['#4a2814', 8, .05], lip: '#c4505e', lipF: .8, lash: 1, w: 1.12, h: 1.12, blush: .4 },
@@ -25,7 +26,7 @@ const FACES = {
 const Faces = {
   make(id) {
     const o = FACES[id]; if (!o) return null; const cv = document.createElement('canvas'); cv.width = 2048; cv.height = 512; const g = cv.getContext('2d'); g.lineCap = 'round'; g.lineJoin = 'round';
-    for (let e = 0; e < 4; e++) { g.save(); g.beginPath(); g.rect(e * 512, 0, 512, 512); g.clip(); g.translate(e * 512, 0); if (o.led) this.led(g, e); else if (o.cat) this.cat(g, e, o); else this.human(g, e, o); g.restore(); }
+    for (let e = 0; e < 4; e++) { g.save(); g.beginPath(); g.rect(e * 512, 0, 512, 512); g.clip(); g.translate(e * 512, 0); if (o.led) this.led(g, e); else if (o.ink) this.ink(g, e); else if (o.cat) this.cat(g, e, o); else this.human(g, e, o); g.restore(); }
     return cv;
   },
   human(g, e, o) {
@@ -67,6 +68,26 @@ const Faces = {
     g.restore();
   },
   mix(a, b, t) { const A = hex(a), B = hex(b); return '#' + A.map((v, i) => Math.round((v + (B[i] - v) * t) * 255).toString(16).padStart(2, '0')).join(''); },
+  // PİKSEL: resmî ifade föyünden; 0 yan gülüş, 1 kızgın haykırış, 2 şaşkın, 3 gözler kapalı
+  ink(g, e) {
+    const M = '#1E1106', KR = '#FFF8EC', X = x => 256 + x * 1280, Y = y => 256 - y * 1280, st = (w, f) => { g.lineWidth = w; g.strokeStyle = M; g.beginPath(); f(); g.stroke(); };
+    for (const s of [-1, 1]) {
+      const cx = X(s * .0675 - .001), cy = Y(e === 2 ? .024 : .012), rx = e === 2 ? 58 : 72, ry = e === 2 ? 60 : 45; g.save(); g.translate(cx, cy);
+      if (e === 3) st(11, () => { g.moveTo(-66, -4); g.quadraticCurveTo(0, 26, 66, -4); }); else {
+        // kapak çizgisi gözü üstten düz keser: umursamaz bakış
+        const kap = e === 0 ? -.16 : e === 1 ? -.3 : -2, eg = e === 1 ? s * .34 : e === 0 ? s * -.03 : 0; const yol = () => { g.beginPath(); if (e === 2) { g.ellipse(0, 0, rx, ry, 0, 0, 7); return; } const n = 30; for (let i = 0; i <= n; i++) { const a = -Math.PI + i / n * Math.PI * 2, x = Math.cos(a) * rx, y = Math.max(Math.sin(a) * ry, kap * ry + eg * x * -1); i ? g.lineTo(x, y) : g.moveTo(x, y); } g.closePath(); };
+        g.fillStyle = KR; yol(); g.fill(); g.save(); yol(); g.clip(); const bx = e === 0 ? 14 : e === 1 ? -s * 16 : 0, by = e === 2 ? 0 : kap * ry + 17, br = e === 2 ? 15 : 23; g.fillStyle = M; g.beginPath(); g.arc(bx, by, br, 0, 7); g.fill(); g.fillStyle = KR; g.beginPath(); g.arc(bx + 7, by - (e === 2 ? 4 : -4), br * .28, 0, 7); g.fill(); g.restore(); g.lineWidth = 9; g.strokeStyle = M; yol(); g.stroke();
+        if (e !== 2) st(12, () => { const x = rx * .99; g.moveTo(-x - 5, kap * ry + eg * x); g.lineTo(x + 5, kap * ry - eg * x); }); if (e === 0) st(5, () => { g.moveTo(-40, 60); g.quadraticCurveTo(0, 70, 42, 57); });
+      }
+      // kaş: kalın, düz; sağdaki bir tık yukarıda
+      g.fillStyle = M; const by = e === 0 ? (s > 0 ? -70 : -62) : e === 1 ? -44 : e === 2 ? -96 : -56, eg = e === 0 ? (s > 0 ? -.1 : .02) : e === 1 ? s * -.42 * -1 : e === 2 ? s * .14 : s * .05; g.translate(0, by); g.rotate(e === 1 ? -s * -.4 : eg); g.beginPath(); g.moveTo(-70, 13); g.lineTo(-66, -9); g.quadraticCurveTo(0, -19, 68, -11); g.lineTo(71, 11); g.quadraticCurveTo(0, 5, -70, 13); g.fill(); g.restore();
+    }
+    const agiz = (w, h, y, dil) => { g.save(); g.beginPath(); g.moveTo(X(-w), Y(y)); g.quadraticCurveTo(X(0), Y(y + h * .16), X(w), Y(y + h * .1)); g.bezierCurveTo(X(w * .9), Y(y - h * .75), X(w * .4), Y(y - h), X(0), Y(y - h)); g.bezierCurveTo(X(-w * .5), Y(y - h), X(-w * .92), Y(y - h * .6), X(-w), Y(y)); g.closePath(); g.fillStyle = '#2E1A07'; g.lineWidth = 20; g.strokeStyle = M; g.stroke(); g.fill(); g.clip(); g.fillStyle = KR; g.fillRect(X(-w), Y(y + h * .3), w * 2560, h * 1280 * .5); g.fillStyle = '#CF801A'; g.beginPath(); g.ellipse(X(.004), Y(y - h * 1.02), w * 900, h * 560, 0, 0, 7); g.fill(); g.restore(); };
+    if (e === 0) { st(9, () => { g.moveTo(X(-.05), Y(-.062)); g.quadraticCurveTo(X(.012), Y(-.085), X(.058), Y(-.052)); }); st(7, () => { g.moveTo(X(.05), Y(-.047)); g.lineTo(X(.063), Y(-.056)); }); }
+    if (e === 1) agiz(.068, .074, -.05); if (e === 2) { g.fillStyle = '#2E1A07'; g.strokeStyle = M; g.lineWidth = 9; g.beginPath(); g.ellipse(X(.004), Y(-.075), 25, 32, 0, 0, 7); g.fill(); g.stroke(); g.fillStyle = '#CF801A'; g.beginPath(); g.ellipse(X(.004), Y(-.088), 14, 12, 0, 0, 7); g.fill(); } if (e === 3) st(9, () => { g.moveTo(X(-.03), Y(-.07)); g.quadraticCurveTo(X(0), Y(-.058), X(.032), Y(-.071)); });
+    // çene altı çapraz tarama
+    if (e !== 1) { g.globalAlpha = .8; const y0 = e === 2 ? -.112 : -.096; for (let i = 0; i < 7; i++) { const x = -.02 + i * .0068; st(2.6, () => { g.moveTo(X(x - .006), Y(y0)); g.lineTo(X(x + .006), Y(y0 - .012)); }); st(2.6, () => { g.moveTo(X(x + .006), Y(y0)); g.lineTo(X(x - .006), Y(y0 - .012)); }); } g.globalAlpha = 1; }
+  },
   cat(g, e, o) {
     const X = x => 256 + x * 2560, Y = y => 256 - (y - .098) * 2560;
     g.fillStyle = '#2b231d'; for (const [x, w, h] of [[0, 9, 62], [-.022, 9, 48], [.022, 9, 48], [-.043, 8, 30], [.043, 8, 30]]) { g.beginPath(); g.moveTo(X(x) - w, Y(.2)); g.quadraticCurveTo(X(x * .9), Y(.2) + h * 1.6, X(x * .72), Y(.2) + h * 1.5); g.quadraticCurveTo(X(x) + w * .6, Y(.2) + h * .5, X(x) + w, Y(.2)); g.fill(); }

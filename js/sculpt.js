@@ -7,7 +7,7 @@ function SculptCore(G) {
   const { sqrt, abs, max, min, sin, cos, exp, floor, ceil, atan2, PI, hypot, round } = Math;
   const D2R = PI / 180;
   const CAP = 0, ELL = 1, BOX = 2, TOR = 3, CYL = 4, PLN = 5;
-  const PAT = { plain: 0, skin: 1, face: 2, cloth: 3, hstripe: 4, check: 5, floral: 6, knit: 7, leather: 8, metal: 9, hair: 10, fur: 11, cini: 12, denim: 13, wood: 14, scale: 15, storm: 16, glow: 17, damali: 18, sesame: 19, vstripe: 20, stone: 21, kilim: 22, silk: 23, furface: 24 };
+  const PAT = { plain: 0, skin: 1, face: 2, cloth: 3, hstripe: 4, check: 5, floral: 6, knit: 7, leather: 8, metal: 9, hair: 10, fur: 11, cini: 12, denim: 13, wood: 14, scale: 15, storm: 16, glow: 17, damali: 18, sesame: 19, vstripe: 20, stone: 21, kilim: 22, silk: 23, furface: 24, ink: 25, inkface: 26 };
 
   class Prim {
     constructor(t, bn) {
