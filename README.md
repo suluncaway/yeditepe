@@ -8,7 +8,7 @@
 
 Bilgisayarda ve telefonda çalışır, kurulum istemez.
 
-- 14 usta: Simitçi Selim, Nuriye Teyze, Kara Bekir, Tekir, Taksici Rıza, Medusa, M-34 ve diğerleri. Hepsinin kendi hareketleri, usta vuruşu ve hikâyesi var.
+- 15 usta: Simitçi Selim, Nuriye Teyze, Kara Bekir, Tekir, Taksici Rıza, Medusa, M-34, Piksel ve diğerleri. Hepsinin kendi hareketleri, usta vuruşu ve hikâyesi var.
 - 8 mekân: Galata Köprüsü, Kız Kulesi, İstiklal, Yerebatan, Kapalıçarşı ve daha fazlası.
 - Hikâye, hızlı dövüş, iki oyuncu, antrenman ve ustalar defteri.
 
@@ -37,6 +37,8 @@ Bir kez açtıktan sonra internet olmadan da çalışır.
 2. oyuncunun rakamları sağdaki sayı takımındadır. Oyun kolu da çalışır.
 
 ## Nasıl yapıldı
+
+Bu oyun **Claude** ile, **extrahigh düşünme** modunda, **tek bir prompt** ile yaklaşık **1 saatte** yapıldı. Sonradan ek olarak kanal maskotu (**Piksel**) karakter olarak eklendi.
 
 Oyun motoru, hazır model ya da doku yok. Karakterler, mekânlar ve efektler kodla üretiliyor, WebGL 2 ile çiziliyor. Derleme adımı ve bağımlılık da yok.
 
