@@ -3,9 +3,9 @@
 const Models = {
   chars: {}, props: {}, crowd: [],
   async load(jobs, onP) {
-    const src = '(' + SculptCore.toString() + ')(self);(' + SculptRoster.toString() + ')(self);onmessage=e=>{const{k,i,lod,n}=e.data;try{const S=(k==="c"?self.RS[i]:k==="p"?self.PR[i]:self.CR[i])();const r=S.build(lod);postMessage({n,r},[r.pos.buffer,r.nrm.buffer,r.col.buffer,r.col2.buffer,r.mat.buffer,r.bi.buffer,r.bw.buffer,r.idx.buffer])}catch(x){postMessage({n,err:String(x&&x.stack||x)})}};';
+    const src = '(' + SculptCore.toString() + ')(self);(' + SculptRoster.toString() + ')(self);(' + SculptUstalar.toString() + ')(self);onmessage=e=>{const{k,i,lod,n}=e.data;try{const S=(k==="c"?self.RS[i]:k==="p"?self.PR[i]:self.CR[i])();const r=S.build(lod);postMessage({n,r},[r.pos.buffer,r.nrm.buffer,r.col.buffer,r.col2.buffer,r.mat.buffer,r.bi.buffer,r.bw.buffer,r.idx.buffer])}catch(x){postMessage({n,err:String(x&&x.stack||x)})}};';
     let done = 0; const fin = (j, r) => { this.put(j, r); done++; onP && onP(done / jobs.length, j); };
-    const local = async js => { if (!window.RS) { SculptCore(window); SculptRoster(window); } for (const j of js) { const S = (j.k === 'c' ? window.RS[j.i] : j.k === 'p' ? window.PR[j.i] : window.CR[j.i])(); fin(j, S.build(j.lod || 1)); await new Promise(r => setTimeout(r)); } };
+    const local = async js => { if (!window.RS) { SculptCore(window); SculptRoster(window); SculptUstalar(window); } for (const j of js) { const S = (j.k === 'c' ? window.RS[j.i] : j.k === 'p' ? window.PR[j.i] : window.CR[j.i])(); fin(j, S.build(j.lod || 1)); await new Promise(r => setTimeout(r)); } };
     let ws = []; try { const url = URL.createObjectURL(new Blob([src], { type: 'text/javascript' })); const n = clamp((navigator.hardwareConcurrency || 4) - 1, 1, 8); for (let i = 0; i < n; i++) ws.push(new Worker(url)); } catch (e) { ws = []; }
     if (!ws.length) return local(jobs);
     const q = jobs.map((j, n) => ({ ...j, n })), bad = []; await new Promise(res => {

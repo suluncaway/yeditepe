@@ -11,7 +11,7 @@ const Mobil = {
 
 const DOKTABLE = `<table class="tus dokt">${[
   ['Yürü', 'Soldaki çubuğu iki yana it'], ['Zıpla, çömel', 'Çubuğu yukarı ya da aşağı it'], ['Blok', 'Çubuğu rakibin tersine it'], ['Atılma', 'Aynı yöne iki kere hızlı it'],
-  ['Hafif, Ağır, Tekme', 'Sağdaki yıldızlar'], ['Özel', 'Yıldıza bas. Çubukla yön verirsen başka bir hareket çıkar'], ['Usta', 'Güç çubuğu dolunca usta vuruşu'], ['Tut', 'Yakındaki rakibi tutup fırlatır']
+  ['Hafif, Ağır, Tekme', 'Sağdaki yıldızlar'], ['Özel', 'Yıldıza bas. Çubukla yön verirsen başka bir hareket çıkar'], ['Usta', 'Bir bar dolunca yetenek, iki bar dolunca usta vuruşu'], ['Tut', 'Yakındaki rakibi tutup fırlatır']
 ].map(r => `<tr><th>${r[0]}</th><td>${r[1]}</td></tr>`).join('')}</table>`;
 
 // dokunmatikte klavye tablosu yerine dokunmatik tablo göster

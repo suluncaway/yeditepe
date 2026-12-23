@@ -16,6 +16,14 @@ const FACES = {
   leyla: { iris: '#7a3fd0', brow: ['#1a1220', 9, .22], lip: '#d01f6e', lipF: 1, lash: 1.2, w: 1.18, h: 1.14, tilt: 5, shade: '#7a1a5c', kohl: 1, star: 1 },
   metro: { led: 1 },
   piksel: { ink: 1 },
+  mercan: { iris: '#5a7a3a', brow: ['#5a2412', 9, .08], lip: '#c4584e', lipF: .8, lash: 1, w: 1.14, h: 1.14, blush: .45, freck: 1, frown: .4 },
+  kazim: { iris: '#4f7f95', brow: null, lip: '#a4604a', wr: .9, w: .92, h: .76, bag: .5, blush: .25 },
+  cihan: { iris: '#4a2c14', brow: ['#160f10', 11, .14], lip: '#8f3a3c', lipF: .8, lash: .9, w: 1.1, h: .98, frown: .6, scar: 1 },
+  nizam: { iris: '#b8860b', brow: null, lip: '#b8363e', lipF: .6, w: 1.06, h: 1, kohl: 1, tilt: 6, wr: .25, blush: .3 },
+  vedat: { iris: '#3a2a18', brow: ['#231a16', 14, .06], lip: '#94523e', stub: .5, w: .9, h: .74, wr: .3 },
+  fikret: { iris: '#5b6f7f', brow: null, lip: '#a85a4a', wr: 1, w: .86, h: .7, bag: 1, blush: .7 },
+  hurrem: { iris: '#2f8f6a', brow: ['#8a2f12', 7, .14], lip: '#c22a3e', lipF: 1, lash: 1.1, w: 1.16, h: 1.06, tilt: 5, kohl: 1, blush: .4, shade: '#b5651d' },
+  tren: { ray: 1 },
   // seyirciler
   q0: { iris: '#3a2414', brow: ['#1c1512', 13, .06], lip: '#a05a46', stub: .5, w: 1, h: .92 },
   q1: { iris: '#4a3a1e', brow: ['#4a2814', 8, .05], lip: '#c4505e', lipF: .8, lash: 1, w: 1.12, h: 1.12, blush: .4 },
@@ -26,7 +34,7 @@ const FACES = {
 const Faces = {
   make(id) {
     const o = FACES[id]; if (!o) return null; const cv = document.createElement('canvas'); cv.width = 2048; cv.height = 512; const g = cv.getContext('2d'); g.lineCap = 'round'; g.lineJoin = 'round';
-    for (let e = 0; e < 4; e++) { g.save(); g.beginPath(); g.rect(e * 512, 0, 512, 512); g.clip(); g.translate(e * 512, 0); if (o.led) this.led(g, e); else if (o.ink) this.ink(g, e); else if (o.cat) this.cat(g, e, o); else this.human(g, e, o); g.restore(); }
+    for (let e = 0; e < 4; e++) { g.save(); g.beginPath(); g.rect(e * 512, 0, 512, 512); g.clip(); g.translate(e * 512, 0); if (o.led) this.led(g, e); else if (o.ray) this.ray(g, e); else if (o.ink) this.ink(g, e); else if (o.cat) this.cat(g, e, o); else this.human(g, e, o); g.restore(); }
     return cv;
   },
   human(g, e, o) {
@@ -99,6 +107,11 @@ const Faces = {
     }
     g.strokeStyle = '#3a1a12'; g.lineWidth = 6; g.beginPath(); g.moveTo(X(0), Y(.092)); g.lineTo(X(0), Y(.081)); g.stroke(); if (e === 1 || e === 2) { g.fillStyle = '#4a0d10'; g.beginPath(); g.moveTo(X(-.021), Y(.078)); g.quadraticCurveTo(X(0), Y(.086), X(.021), Y(.078)); g.quadraticCurveTo(X(.012), Y(e === 1 ? .034 : .058), X(0), Y(e === 1 ? .034 : .058)); g.quadraticCurveTo(X(-.012), Y(e === 1 ? .034 : .058), X(-.021), Y(.078)); g.fill(); g.fillStyle = '#fffbe8'; for (const s of [-1, 1]) { g.beginPath(); g.moveTo(X(s * .016), Y(.0795)); g.lineTo(X(s * .009), Y(.081)); g.lineTo(X(s * .0115), Y(.063)); g.fill(); } if (e === 1) { g.fillStyle = '#d9666a'; g.beginPath(); g.ellipse(X(0), Y(.042), 20, 14, 0, 0, 7); g.fill(); } }
     else { g.beginPath(); g.moveTo(X(0), Y(.081)); g.quadraticCurveTo(X(.009), Y(.071), X(.021), Y(.078)); g.moveTo(X(0), Y(.081)); g.quadraticCurveTo(X(-.009), Y(.071), X(-.021), Y(.078)); g.stroke(); }
+  },
+  ray(g, e) { // tren ekranı: yumuşak çizgili iki göz, altında hat yazısı
+    g.fillStyle = '#03080a'; g.fillRect(0, 0, 512, 512); const c = ['#5cf0ff', '#ff7a55', '#ffd34a', '#3f6f78'][e]; g.shadowColor = c; g.shadowBlur = 26; g.strokeStyle = c; g.fillStyle = c; g.lineCap = 'round';
+    for (const s of [-1, 1]) { g.save(); g.translate(256 + s * 92, 214); g.scale(s, 1); g.lineWidth = 20; g.beginPath(); if (e === 0) { g.ellipse(0, 0, 40, 34, 0, 0, 7); g.fill(); g.shadowBlur = 0; g.fillStyle = '#03080a'; g.beginPath(); g.ellipse(-8, 4, 15, 19, 0, 0, 7); g.fill(); g.fillStyle = '#ffffff'; g.beginPath(); g.arc(-2, -6, 6, 0, 7); g.fill(); g.fillStyle = c; } else if (e === 1) { g.moveTo(-46, 10); g.lineTo(44, -28); g.lineTo(40, 26); g.quadraticCurveTo(0, 40, -46, 10); g.fill(); } else if (e === 2) { g.moveTo(-34, -26); g.lineTo(26, 0); g.lineTo(-34, 26); g.stroke(); } else { g.moveTo(-36, 0); g.lineTo(36, 0); g.stroke(); } g.restore(); }
+    g.shadowBlur = 12; g.font = '700 54px "Barlow Condensed", sans-serif'; g.textAlign = 'center'; g.fillText(['HALKAPINAR', 'ÇEKİL HOCAM', 'RÖTAR', 'SON DURAK'][e], 256, 330, 270); g.shadowBlur = 0; g.globalAlpha = .22; g.fillStyle = '#000'; for (let y = 0; y < 512; y += 7) g.fillRect(0, y, 512, 2); g.globalAlpha = 1;
   },
   led(g, e) { // metrobüs LED ekranı
     g.fillStyle = '#060708'; g.fillRect(0, 0, 512, 512); const P = 13, on = (x, y, c = '#ff9d1e') => { g.fillStyle = c; g.beginPath(); g.arc(256 + x * P, 226 + y * P, P * .42, 0, 7); g.fill(); }; for (let x = -17; x <= 17; x++) for (let y = -11; y <= 11; y++) on(x, y, '#1c1206');

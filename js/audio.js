@@ -23,7 +23,7 @@ const SFX = (() => {
     if (!SESLER[key]) return; if (last[key] && now - last[key] < .035) return; last[key] = now; cal(key, { g, r, pan: x });
   }
   // nefesler ve imza cümleleri; k: atk, sp, sup, hurt, ko, win, imza
-  const HAYVAN = { tekir: { sp: 'meow', hurt: 'meow', ko: 'meow' }, medusa: { sp: 'snake', hurt: 'snake' }, metro: { atk: 0, hurt: 'metal', sp: 'hiss', ko: 'robot' }, lodos: { atk: 'wind', sp: 'wind', hurt: 'wind' } };
+  const HAYVAN = { tekir: { sp: 'meow', hurt: 'meow', ko: 'meow' }, medusa: { sp: 'snake', hurt: 'snake' }, metro: { atk: 0, hurt: 'metal', sp: 'hiss', ko: 'robot' }, lodos: { atk: 'wind', sp: 'wind', hurt: 'wind' }, ates: { hurt: 'metal', sp: 'gulp' }, tren: { atk: 0, hurt: 'metal', sp: 'hiss', ko: 'robot' } };
   function voice(f, k) {
     if (!ac || ac.state !== 'running' || !vol.v || !sprite) return; const n = ac.currentTime, q = 'v' + f.side, pan = (f.x || 0) / 10;
     if (k === 'sup' || k === 'win' || k === 'imza') { last[q] = n + 1.2; cal('imza_' + f.id, { g: k === 'win' ? .8 : .95, pan: pan * .4, at: n + (k === 'sup' ? .56 : k === 'win' ? .15 : 0) }); if (k !== 'sup') dip(.45, 1.6, 2400); return; }

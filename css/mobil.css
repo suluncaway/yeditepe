@@ -41,3 +41,9 @@
   .devam, .cevir button { display: inline-grid; align-content: center }
   .ayar .sat { min-height: 42px }
 }
+
+/* yatay telefonda ana menü iki sütun: hepsi ekrana sığar */
+@media (max-height: 480px) and (min-aspect-ratio: 1/1) { .menu > .liste { display: grid; grid-auto-flow: column; grid-template-rows: repeat(4, auto); gap: 0 1.1em; justify-items: start } .menu { padding-top: 5vh; background: linear-gradient(96deg, rgba(9, 10, 38, .92) 0 46%, rgba(9, 10, 38, 0) 82%) } }
+
+/* çevrimiçinde konuk sağdadır: hazır yazısı kendi çubuğunda görünsün */
+.dokun .ben1 .guc.p1 .hazir-y { display: block } .dokun .ben1 .guc.p0 .hazir-y { display: none }

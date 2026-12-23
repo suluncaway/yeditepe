@@ -110,7 +110,16 @@ const SESLER = {
   imza_leyla: [[161.5696,1.82]],
   imza_metro: [[163.4496,1.62]],
   imza_lodos: [[165.1296,2.72]],
-  imza_piksel: [[167.9096,1.62]]
+  imza_piksel: [[167.9096,1.62]],
+  imza_mercan: [[169.5896,1.92]],
+  imza_kazim: [[171.5696,1.92]],
+  imza_cihan: [[173.5496,1.72]],
+  imza_nizam: [[175.3296,1.34]],
+  imza_vedat: [[176.7296,2.12]],
+  imza_fikret: [[178.9096,2.02]],
+  imza_ates: [[180.9896,2.62]],
+  imza_hurrem: [[183.6696,2.32]],
+  imza_tren: [[186.0496,1.92]]
 };
 // müzik turu uzunlukları (saniye); dosyalar başta ,25 sn önceki turun kuyruğunu taşır
 const TURLAR = {"menu":96,"galata":76.190476,"kiz":84.444444,"istiklal":76.190476,"yerebatan":80,"carsi":77.142857,"sultan":78.367347,"dam":73.043469,"lodos":75.789478};
