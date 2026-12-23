@@ -25,7 +25,7 @@ class Rig {
       this.lim[s] = { ua: v3.dist(sh, el), fa: v3.dist(el, wr), th: v3.dist(hp, kn), sn: v3.dist(kn, an), fU: Q.conj(frameQ(d1, [0, 0, -1])), fF: Q.conj(frameQ(d2, [0, 0, -1])), fT: Q.conj(frameQ(g1, [0, 0, 1])), fS: Q.conj(frameQ(g2, [0, 0, 1])), D: d2, W, N: s === 'L' ? N : v3.mul(N, -1), an };
     }
     this.ch = model.chains.map(c => { const pts = c.ids.map(i => model.bones[i].pos.slice()); pts.push(c.tip.slice()); return { ...c, bind: pts, len: pts.slice(1).map((p, i) => v3.dist(p, pts[i])), dir: pts.slice(1).map((p, i) => v3.norm(v3.sub(p, pts[i]))), cur: pts.map(p => p.slice()), prv: pts.map(p => p.slice()) }; });
-    this.scale = model.meta.scale; this.wx = 0; this.wy = 0; this.first = true; this.world = M4.id(); this.spinV = 0;
+    this.mat0 = new Float32Array(n * 12); this.matR = new Float32Array(n * 12); this.w0 = new Float32Array(16); this.worldR = new Float32Array(16); this.ara0 = 0; this.scale = model.meta.scale; this.wx = 0; this.wy = 0; this.first = true; this.world = M4.id(); this.spinV = 0;
   }
   // P: poz, X: {x,y,z,face,yaw} dünya konumu
   solve(P, X, dt = 1) {
@@ -42,14 +42,14 @@ class Rig {
       const lr = s === 'L', K = this.lim[s], o = lr ? 15 : 18, bi = I['uarm' + s], fi = I['farm' + s], hi = I['hand' + s]; let sh = v3.add(cp, Q.rot(cq, v3.sub(this.bones[bi].pos, cb)));
       const T = v3.add(ref, Q.rot(Bq, [-P[o + 2] * AL, P[o + 1] * AL, P[o] * AL])); const dv = v3.sub(T, sh), dl = v3.len(dv), over = clamp(dl - AL * .9, 0, .07); if (over > 0) sh = v3.mad(sh, dv, over / dl);
       const out = lr ? 1 : -1, yaw = P[3] + P[7] + P[10]; let pole = Q.rot(Q.mul(Bq, Q.axis(0, 1, 0, -yaw)), [out * .42, -1, -.34]); const n = v3.norm(dv); pole = Q.rot(Q.axis(n[0], n[1], n[2], (lr ? -1 : 1) * P[27 + (lr ? 0 : 1)]), pole);
-      const r = ik2(sh, T, K.ua, K.fa, pole), d1 = v3.norm(v3.sub(r[0], sh)), d2 = v3.norm(v3.sub(r[1], r[0]));
+      if (dt > 0) pole = this.don(lr ? 0 : 1, n, pole); const r = ik2(sh, T, K.ua, K.fa, pole), d1 = v3.norm(v3.sub(r[0], sh)), d2 = v3.norm(v3.sub(r[1], r[0]));
       p[bi] = sh; p[fi] = r[0]; p[hi] = r[1]; q[bi] = Q.mul(frameQ(d1, r[2]), K.fU); const u = lr ? 35 : 38, rs = lr ? -1 : 1; const roll = P[u + 2] * rs; const fq = Q.mul(frameQ(d2, r[2]), K.fF);
       q[fi] = Q.mul(fq, Q.axis(K.D[0], K.D[1], K.D[2], roll * .5)); q[hi] = Q.mul(fq, Q.mul(Q.axis(K.D[0], K.D[1], K.D[2], roll), Q.mul(Q.axis(0, 0, 1, P[u] * -rs), Q.axis(K.N[0], K.N[1], K.N[2], P[u + 1] * rs))));
     }
     for (const s of ['L', 'R']) {
       const lr = s === 'L', K = this.lim[s], o = lr ? 21 : 24, ti = I['thigh' + s], si = I['shin' + s], fi = I['foot' + s], j = lr ? 0 : 1; const A = v3.add(hip, Q.rot(q[I.root], v3.sub(this.bones[ti].pos, rb)));
-      let T = BT([-P[o + 2] * LL, K.an[1] + P[o + 1] * LL + P[45] * LL, P[o] * LL + P[44] * LL]); const fy = P[33 + j], pole = Q.rot(Q.mul(Bq, Q.axis(0, 1, 0, -(fy * .75 + P[29 + j]))), [lr ? .12 : -.12, .28, 1]);
-      const r = ik2(A, T, K.th, K.sn, pole), d1 = v3.norm(v3.sub(r[0], A)), d2 = v3.norm(v3.sub(r[1], r[0])); p[ti] = A; p[si] = r[0]; p[fi] = r[1]; q[ti] = Q.mul(frameQ(d1, r[2]), K.fT); q[si] = Q.mul(frameQ(d2, r[2]), K.fS);
+      let T = BT([-P[o + 2] * LL, K.an[1] + P[o + 1] * LL + P[45] * LL, P[o] * LL + P[44] * LL]); const fy = P[33 + j]; let pole = Q.rot(Q.mul(Bq, Q.axis(0, 1, 0, -(fy * .75 + P[29 + j]))), [lr ? .12 : -.12, .28, 1]);
+      if (dt > 0) pole = this.don(lr ? 2 : 3, v3.norm(v3.sub(T, A)), pole); const r = ik2(A, T, K.th, K.sn, pole), d1 = v3.norm(v3.sub(r[0], A)), d2 = v3.norm(v3.sub(r[1], r[0])); p[ti] = A; p[si] = r[0]; p[fi] = r[1]; q[ti] = Q.mul(frameQ(d1, r[2]), K.fT); q[si] = Q.mul(frameQ(d2, r[2]), K.fS);
       const flat = Q.mul(Bq, Q.mul(Q.axis(0, 1, 0, -fy), Q.axis(1, 0, 0, P[31 + j]))), fol = Q.mul(q[si], Q.axis(1, 0, 0, 28 + P[31 + j])), lift = sstep(.07, .3, P[o + 1]); q[fi] = Q.slerp(flat, fol, lift);
     }
     // düşüş fiziği varsa kemikleri o yazar; poz kaynağı değişince eski duruştan yumuşak geçilir
@@ -75,12 +75,19 @@ class Rig {
       }
       for (let j = 0; j < N - 1; j++) { const i = c.ids[j], d = v3.norm(v3.sub(c.cur[j + 1], c.cur[j])); q[i] = Q.mul(Q.arc(Q.rot(pq, c.dir[j]), d), pq); p[i] = c.cur[j]; }
     }
-    this.first = false;
-    const m = this.mat; for (let i = 0; i < this.n; i++) { const [x, y, z, w] = q[i], b = this.bones[i].pos, t = p[i], o = i * 12; const a0 = 1 - 2 * (y * y + z * z), a1 = 2 * (x * y - z * w), a2 = 2 * (x * z + y * w), b0 = 2 * (x * y + z * w), b1 = 1 - 2 * (x * x + z * z), b2 = 2 * (y * z - x * w), c0 = 2 * (x * z - y * w), c1 = 2 * (y * z + x * w), c2 = 1 - 2 * (x * x + y * y); m[o] = a0; m[o + 1] = a1; m[o + 2] = a2; m[o + 3] = t[0] - (a0 * b[0] + a1 * b[1] + a2 * b[2]); m[o + 4] = b0; m[o + 5] = b1; m[o + 6] = b2; m[o + 7] = t[1] - (b0 * b[0] + b1 * b[1] + b2 * b[2]); m[o + 8] = c0; m[o + 9] = c1; m[o + 10] = c2; m[o + 11] = t[2] - (c0 * b[0] + c1 * b[1] + c2 * b[2]); }
+    const m = this.mat; this.mat0.set(m); this.w0.set(this.world); this.ara0 = this.first ? 0 : 1; this.first = false; for (let i = 0; i < this.n; i++) { const [x, y, z, w] = q[i], b = this.bones[i].pos, t = p[i], o = i * 12; const a0 = 1 - 2 * (y * y + z * z), a1 = 2 * (x * y - z * w), a2 = 2 * (x * z + y * w), b0 = 2 * (x * y + z * w), b1 = 1 - 2 * (x * x + z * z), b2 = 2 * (y * z - x * w), c0 = 2 * (x * z - y * w), c1 = 2 * (y * z + x * w), c2 = 1 - 2 * (x * x + y * y); m[o] = a0; m[o + 1] = a1; m[o + 2] = a2; m[o + 3] = t[0] - (a0 * b[0] + a1 * b[1] + a2 * b[2]); m[o + 4] = b0; m[o + 5] = b1; m[o + 6] = b2; m[o + 7] = t[1] - (b0 * b[0] + b1 * b[1] + b2 * b[2]); m[o + 8] = c0; m[o + 9] = c1; m[o + 10] = c2; m[o + 11] = t[2] - (c0 * b[0] + c1 * b[1] + c2 * b[2]); }
     if (this.tex) R.setBones(this.tex, m, this.n);
     const f = X.face, yw = (X.yaw || 0) * D2R, cy = Math.cos(yw), sy = Math.sin(yw), W = this.world; // yerel z -> dünya x*face, yerel x -> dünya -z
-    const ax = [0, 0, -1], az = [f, 0, 0]; const ry = v => [v[0] * cy + v[2] * sy, v[1], -v[0] * sy + v[2] * cy]; const A = ry(ax), C = ry(az); W[0] = A[0] * sc; W[1] = 0; W[2] = A[2] * sc; W[4] = 0; W[5] = sc; W[6] = 0; W[8] = C[0] * sc; W[9] = 0; W[10] = C[2] * sc; W[12] = X.x; W[13] = X.y; W[14] = X.z || 0; W[15] = 1; this.mirror = f < 0;
+    const ax = [0, 0, -1], az = [f, 0, 0]; const ry = v => [v[0] * cy + v[2] * sy, v[1], -v[0] * sy + v[2] * cy]; const A = ry(ax), C = ry(az); W[0] = A[0] * sc; W[1] = 0; W[2] = A[2] * sc; W[4] = 0; W[5] = sc; W[6] = 0; W[8] = C[0] * sc; W[9] = 0; W[10] = C[2] * sc; W[12] = X.x; W[13] = X.y; W[14] = X.z || 0; W[15] = 1; if (this.mirror !== f < 0 || Math.abs(W[12] - this.w0[12]) > .7 || Math.abs(W[13] - this.w0[13]) > .7) this.ara0 = 0; this.mirror = f < 0;
   }
+  // dirsek ve diz, uzuv ekseni çevresinde bir karede ters dönemez: istenen yöne sınırlı hızla döner
+  don(i, n, pole) {
+    const S = this.dn || (this.dn = [0, 0, 0, 0]), e0 = S[i]; let pp = v3.mad(pole, n, -v3.dot(pole, n)); const m = v3.len(pp) / (v3.len(pole) || 1); if (e0 && !this.first) {
+      let e = v3.mad(e0, n, -v3.dot(e0, n)); if (v3.len(e) > .05) { e = v3.norm(e); if (m < .02) pp = e; else { pp = v3.norm(pp); const c = v3.cross(e, pp), a = Math.atan2(v3.dot(c, n), v3.dot(e, pp)) * 57.29578, s = clamp(a * (.3 + .55 * Math.min(1, m * 1.6)), -34, 34); pp = Q.rot(Q.axis(n[0], n[1], n[2], s), e); } } }
+    if (v3.len(pp) < 1e-3) return pole; return S[i] = v3.norm(pp);
+  }
+  // iki hesap adımının arasındaki görüntü (k: 0 önceki, 1 son adım)
+  ara(k) { const m = this.mat, W = this.world, R_ = this.worldR; if (!this.ara0 || k >= 1) { R_.set(W); if (this.tex) R.setBones(this.tex, m, this.n); return R_; } const a = this.mat0, b = this.matR, w = this.w0; for (let i = 0; i < m.length; i++) b[i] = a[i] + (m[i] - a[i]) * k; for (let i = 0; i < 16; i++) R_[i] = w[i] + (W[i] - w[i]) * k; if (this.tex) R.setBones(this.tex, b, this.n); return R_; }
   karis(n) { if (this.son) this.mix = { ...this.son, n, t: 0 }; }
   mixT() { const m = this.mix, q = this.q, p = this.p, w = 1 - sstep(0, 1, ++m.t / m.n); if (m.t >= m.n) { this.mix = null; return; } const A = this.anaK || (this.anaK = ['root', 'spine', 'chest', 'neck', 'head', 'uarmL', 'farmL', 'handL', 'uarmR', 'farmR', 'handR', 'thighL', 'shinL', 'footL', 'thighR', 'shinR', 'footR'].map(k => [this.idx[k], this.bones[this.idx[k]].p])); if (!m.yon) m.yon = A.map(([i]) => { const a = q[i], b = m.q[i]; return a[0] * b[0] + a[1] * b[1] + a[2] * b[2] + a[3] * b[3] < 0 ? b.map(v => -v) : b.slice(); }); if (!m.on) m.on = A.map(([i]) => q[i].slice()); A.forEach(([i, j], k) => { let u = q[i]; const e = m.on[k]; if (u[0] * e[0] + u[1] * e[1] + u[2] * e[2] + u[3] * e[3] < 0) u = u.map(v => -v); m.on[k] = u; q[i] = Q.ara(u, m.yon[k], w); p[i] = k ? v3.add(p[j], Q.rot(q[j], v3.sub(this.bones[i].pos, this.bones[j].pos))) : v3.lerp(p[i], m.r, w); }); }
   at(bone, off) { const i = this.idx[bone]; let v = this.p[i]; if (off) v = v3.add(v, Q.rot(this.q[i], v3.sub(off, this.bones[i].pos))); const m = this.world; return [m[0] * v[0] + m[4] * v[1] + m[8] * v[2] + m[12], m[1] * v[0] + m[5] * v[1] + m[9] * v[2] + m[13], m[2] * v[0] + m[6] * v[1] + m[10] * v[2] + m[14]]; }

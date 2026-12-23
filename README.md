@@ -18,7 +18,9 @@ Bilgisayarda ve telefonda çalışır, kurulum istemez.
 
 Menüde "Arkadaşınla oyna"ya gir. Biriniz oda kurar, öbürü beş haneli kodu yazar ya da gönderilen linke dokunur. Telefon ve bilgisayar birlikte oynayabilir.
 
-Oyuncular birbirine doğrudan bağlanır. Buluşma için PeerJS'in herkese açık sunucusu, adres bulmak için Google ve Cloudflare'in STUN sunucuları kullanılır. İki taraf da mobil verideyse bazı hatlar doğrudan bağlantıya izin vermez. O zaman birinin Wi-Fi'ye geçmesi ya da öbürünün erişim noktasına bağlanması gerekir.
+Oyuncular birbirine doğrudan bağlanır. Buluşma için PeerJS'in herkese açık sunucusu, adres bulmak için Google ve Cloudflare'in STUN sunucuları kullanılır. Hatlar doğrudan bağlantıya izin vermezse oyun, HiveMQ ve EMQX'in herkese açık sunucuları üzerinden şifreli yedek hatta geçer. Bu sunucuların kesintisiz çalışma garantisi yoktur.
+
+Bağlantı koparsa oyun durur ve kendiliğinden yeniden bağlanır. Sayfa yenilenirse oda 90 saniye açık kalır.
 
 ## Telefonda
 
@@ -56,7 +58,8 @@ Hazır model ya da doku yok. Karakterler, mekânlar ve efektler kodla üretiliyo
 | `js/stages.js` | Mekânlar |
 | `js/motor.js`, `js/shaders.js` | Çizim (Three.js) |
 | `js/game.js` | Dövüş kuralları |
-| `js/ag.js` | Çevrimiçi oyun |
+| `js/ag.js`, `js/hat.js`, `js/geri.js` | Çevrimiçi oyun: akış, bağlantı, geri sarma |
+| `js/derli/`, `dev/derle.js` | Hareket kodunun geri sarılabilen hâli. `js/chars.js`, `js/ustalar.js`, `js/yetenek.js` ya da `js/game.js` değişince `node dev/derle.js` çalıştır |
 | `js/mobil.js`, `css/mobil.css` | Telefon düzeni |
 
 ## Teşekkür

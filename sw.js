@@ -1,5 +1,5 @@
 // YEDİTEPE — önce ağdan en yeni sürüm, internet yoksa son açılan sürüm
-const DEPO = 'yeditepe-3';
+const DEPO = 'yeditepe-5';
 self.addEventListener('install', () => self.skipWaiting());
 self.addEventListener('activate', e => e.waitUntil(caches.keys().then(K => Promise.all(K.filter(k => k.startsWith('yeditepe-') && k !== DEPO).map(k => caches.delete(k)))).then(() => self.clients.claim())));
 self.addEventListener('fetch', e => {

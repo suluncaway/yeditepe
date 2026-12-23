@@ -19,14 +19,15 @@ class Beden {
   it(i, v, t = 0) { v *= this.gev; if (t > 0) this.kuy.push([t, i, v]); else this.JV[i] += v; }
 
   // ---------- darbe: yon = dünya yönü, y = yükseklik (m), lv = 0–3 ----------
-  darbe(yon, y, lv, blok) {
-    const f = this.f, a = -yon * f.face, k = [.55, .85, 1.3, 1.9][lv] / Math.pow(this.kilo, .6), h = y / f.sc, r = Math.random() < .5 ? -1 : 1; // a>0: önden geldi, geriye iter
-    if (this.dus) { this.dus.it(yon * f.face, h, k); return; }
+  // v: darbenin yönü [ileri, yukarı, yan(+ = kameraya)], vuran uzvun gerçek hızından gelir
+  darbe(yon, y, lv, blok, v) {
+    const f = this.f, a = -yon * f.face, k = [.7, 1, 1.4, 1.95][lv] / Math.pow(this.kilo, .6), h = y / f.sc, r0 = Math.random() < .5 ? -1 : 1, yn = v ? v[2] : 0, yu = v ? v[1] : 0, r = Math.abs(yn) > .2 ? clamp(yn * 1.7, -1.5, 1.5) : r0 * .35; // a>0: önden geldi, geriye iter
+    if (this.dus) { this.dus.it(yon * f.face, h, k, v); return; } if (f.st === 'launch') this.bek = [yon * f.face, h, k * 1.15, v];
     if (blok) { this.it(0, -a * .022 * k); this.it(6, -a * 2.4 * k); this.it(9, -a * 4.2 * k); this.it(12, -a * 3.2 * k, 1); this.it(15, -a * .055 * k); this.it(18, -a * .05 * k); this.it(1, -.012 * k, 1); this.it(10, r * 2 * k); return; }
     if (h > 1.22) { // baş: kafa savrulur, omurga arkasından gelir, eller öne kalır
-      this.it(12, -a * 15 * k); this.it(13, r * 13 * k); this.it(14, r * 5 * k); this.it(9, -a * 6.5 * k, 1); this.it(10, r * 6 * k, 1); this.it(6, -a * 4.2 * k, 2); this.it(0, -a * .02 * k, 3); this.it(4, -a * 2 * k, 3); this.it(15, a * .05 * k, 1); this.it(18, a * .055 * k, 2); this.it(16, .03 * k, 2); this.it(19, .035 * k, 3); this.it(1, -.012 * k, 3);
+      const ge = yu < -.45 ? -.8 : 1 + Math.max(0, yu) * .7, dz = 1 - Math.min(.5, Math.abs(yn) * .55); this.it(12, -a * 15 * k * ge * dz); this.it(13, r * 17 * k); this.it(14, r * 9 * k); this.it(9, -a * 6.5 * k * ge * dz, 1); this.it(10, r * 7.5 * k, 1); this.it(11, r * 3 * k, 1); this.it(2, r * .012 * k, 2); this.it(1, yu * .02 * k, 1); this.it(6, -a * 4.2 * k * ge, 2); this.it(0, -a * .02 * k, 3); this.it(4, -a * 2 * k, 3); this.it(15, a * .05 * k, 1); this.it(18, a * .055 * k, 2); this.it(16, .03 * k, 2); this.it(19, .035 * k, 3); this.it(1, -.012 * k, 3);
     } else if (h > .68) { // gövde: içe katlanır, kafa kamçı gibi öne gelir
-      this.it(6, a * 7 * k); this.it(9, a * 6 * k, 1); this.it(0, -a * .038 * k); this.it(12, a * 9 * k, 2); this.it(1, -.022 * k, 1); this.it(15, a * .07 * k, 1); this.it(18, a * .07 * k, 1); this.it(16, -.03 * k, 2); this.it(19, -.03 * k, 2); this.it(7, r * 3.5 * k); this.it(8, r * 2.5 * k);
+      this.it(6, a * 7 * k); this.it(9, a * 6 * k, 1); this.it(0, -a * .038 * k); this.it(12, a * 9 * k, 2); this.it(1, -.022 * k, 1); this.it(15, a * .07 * k, 1); this.it(18, a * .07 * k, 1); this.it(16, -.03 * k, 2); this.it(19, -.03 * k, 2); this.it(7, r * 5 * k); this.it(8, r * 5.5 * k); this.it(11, r * 4 * k, 1); this.it(2, r * .014 * k, 1); if (yu > .4) this.it(1, .035 * k, 1);
     } else { // bacak: kalça çöker, gövde dengelemek için öbür yana gider
       this.it(1, -.04 * k); this.it(5, r * 5 * k); this.it(8, -r * 6 * k, 2); this.it(11, -r * 4 * k, 3); this.it(6, a * 4 * k, 1); this.it(12, a * 5 * k, 3); this.it(16, .05 * k, 2); this.it(19, .05 * k, 2); this.it(17, -.05 * k, 2); this.it(20, .05 * k, 2);
     }
@@ -36,14 +37,14 @@ class Beden {
 
   // ---------- bir kare ----------
   step(dt) {
-    const f = this.f, g = f.g, P = f.P, D = this.D, V = this.V, O = this.O, st = f.st; if (f.rig.first || this.first) { this.sifir(); O.set(D); f.rig.first = true; } if (dt <= 0) return O; const h = g.stop > 0 ? .28 : 1, M = f.m.meta;
+    const f = this.f, g = f.g, P = f.P, D = this.D, V = this.V, O = this.O, st = f.st; if (f.rig.first || this.first) { this.sifir(); O.set(D); f.rig.first = true; } if (dt <= 0) return O; const gec = g.stop0 ? g.stop0 - g.stop : 9, h = g.stop > 0 ? gec < 4 ? 1.12 : .1 : 1, M = f.m.meta;
     // yüz değişimi: beden kameranın önünden döner
     if (f.face !== this.face) { this.face = f.face; this.yaw = Math.max(this.yaw, 96); for (const s of this.ft) s.don = 1; } this.yaw *= Math.pow(.76, h); if (this.yaw < .3) this.yaw = 0;
     // hız ve ivme
     let dx = f.x - this.px, dy = f.y - this.py; if (Math.abs(dx) > .6 || f.hide) { this.ft = [{}, {}]; dx = 0; } if (h === 1) { const F = f.face, ax = (dx - this.vx) * F, ay = dy - this.vy; this.px = f.x; this.py = f.y; this.vx = dx; this.vy = dy; if (Math.abs(ax) < .2) { const gv = this.gev; this.JV[15] -= ax * .55 * gv; this.JV[18] -= ax * .55 * gv; this.JV[9] -= ax * 16 * gv; this.JV[12] -= ax * 26 * gv; this.eg += (clamp(dx * F * 130 * this.egil + ax * 90, -11, 16) - this.eg) * .16; } if (Math.abs(ay) < .3) { this.JV[16] -= ay * .32; this.JV[19] -= ay * .32; } if (st !== 'launch' && f.y <= 0 && ay > .05 && this.vyOnce < -.05) { const v = Math.min(.24, -this.vyOnce); this.JV[1] -= v * .5; this.JV[6] += v * 42; this.JV[9] += v * 26; this.JV[12] += v * 40; } this.vyOnce = dy; }
     // 1) süzgeç
     // isabet anında kaslar sertleşir: hızlı vuruş da sonuna kadar uzanır
-    const m = f.mv, vur = st === 'atk' && m && m.slot && f.t >= m.su - 4 && f.t <= m.su + m.ac ? 1 : 0; this.srt = (this.srt || 0) + (vur - (this.srt || 0)) * (vur ? .6 : .2) * h; const hz = (1 + this.srt * .95) * (st === 'atk' || st === 'cine' ? 1.62 : st === 'hit' ? 1.15 : 1) / Math.pow(this.kilo, .12) * (this.H.sert ? 1.25 : 1); for (const [a, b, w0, z0] of SUZ) { const z = this.H.sert ? 1 : z0, w = w0 * hz, c = 1 + 2 * z * w * h + w * w * h * h; for (let i = a; i < b; i++) { let d = P[i] - D[i]; if (i === 41 || i === 42) { const n = Math.round(d / 360); if (n) { D[i] += n * 360; d -= n * 360; } } V[i] = (V[i] + w * w * h * d) / c; D[i] += V[i] * h; } }
+    const m = f.mv, vur = st === 'atk' && m && m.slot && f.t >= m.su - 4 && f.t <= m.su + m.ac ? 1 : 0; this.srt = (this.srt || 0) + (vur - (this.srt || 0)) * (vur ? .6 : .2) * h; const hz = (1 + this.srt * .95) * (st === 'atk' && f.mv && f.mv.slot ? [.8, 1, 1.25, 1.5][f.t] || 1.62 : st === 'atk' || st === 'cine' ? 1.62 : st === 'hit' ? f.t < 7 ? 1.7 : 1.1 : 1) / Math.pow(this.kilo, .12) * (this.H.sert ? 1.25 : 1); for (const [a, b, w0, z0] of SUZ) { const z = this.H.sert ? 1 : z0, w = w0 * hz, c = 1 + 2 * z * w * h + w * w * h * h; for (let i = a; i < b; i++) { let d = P[i] - D[i]; if (i === 41 || i === 42) { const n = Math.round(d / 360); if (n) { D[i] += n * 360; d -= n * 360; } } V[i] = (V[i] + w * w * h * d) / c; D[i] += V[i] * h; } }
     O.set(D);
     // 2) darbe yayları
     if (this.kuy.length) this.kuy = this.kuy.filter(q => { if ((q[0] -= h) > 0) return true; this.JV[q[1]] += q[2]; return false; }); const J = this.J, W = this.JV; for (let i = 0; i < 21; i++) { const [w, z, m] = YAY[i]; W[i] = (W[i] - w * w * h * J[i]) / (1 + 2 * z * w * h + w * w * h * h); J[i] += W[i] * h; if (J[i] > m) { J[i] = m; W[i] *= -.2; } else if (J[i] < -m) { J[i] = -m; W[i] *= -.2; } O[i] += J[i]; }
@@ -56,8 +57,25 @@ class Beden {
     const o = f.opp; if (o && o !== f && o.rig && !o.hide) { const w = BAK[st] || 0; if ((this.gt -= h) <= 0) { this.gt = 40 + Math.random() * 110; this.gz = [(Math.random() - .5) * 7, (Math.random() - .5) * 5]; } let ty = 0, tn = 0; if (w && !this.dus) { const me = f.y + 1.6 * f.sc, he = (o.dusH ?? o.y + 1.5 * o.sc * (o.st === 'crouch' ? .7 : 1)), ux = Math.max(.7, Math.abs(o.x - f.x)); ty = clamp(-Math.atan2(he - me, ux) / D2R, -34, 30) * w + this.gz[1] * s; tn = this.gz[0] * s - 5 * w; } this.by += (ty - this.by) * .13 * h; this.bn += (tn - this.bn) * .13 * h; O[12] += this.by * .72; O[9] += this.by * .18; O[13] += this.bn; }
     // 4) ayaklar ya da düşüş
     const yat = Math.abs(O[42]) > 9 || Math.abs(O[43]) > 14; this.ayak(h, !!YERDE[st] && f.y <= .02 && !yat && !f.noFoot);
-    const dz = st === 'launch' || st === 'down' || st === 'ko' && !f.noFall; if (dz && !this.dus && !f.sta.frz && !f.sta.stone) this.dus = new Dusus(this); else if (!dz && this.dus) { this.dus = null; f.dusH = undefined; if (st !== 'held') f.rig.karis(18); else f.rig.karis(6); this.D.set(P); this.V.fill(0); this.J.fill(0); this.JV.fill(0); this.ft = [{}, {}]; }
-    if (this.dus) this.dus.kare(h); this.st = st; return O;
+    const dz = st === 'launch' || st === 'down' || st === 'ko' && !f.noFall; if (dz && !this.dus && !f.sta.frz && !f.sta.stone) { this.dus = new Dusus(this); if (this.bek && st === 'launch') this.dus.it(...this.bek); } else if (!dz && this.dus) { this.dus = null; f.dusH = undefined; if (st !== 'held') f.rig.karis(18); else f.rig.karis(6); this.D.set(P); this.V.fill(0); this.J.fill(0); this.JV.fill(0); this.ft = [{}, {}]; }
+    this.bek = null; if (this.dus) this.dus.kare(h); else this.temas(h); this.st = st; return O;
+  }
+
+  // ---------- temas: vuran yumruk, ayak ya da silah gerçekten rakibin bedenine değer ----------
+  temas(h) {
+    const f = this.f, m = f.mv, o = f.opp, r = f.rig, O = this.O, L = f.st === 'atk' && m && m.slot && m.T.limb, el = L && (L.startsWith('hand') || L.startsWith('tip')), ay = L && L.startsWith('foot'); let ist = 0;
+    if ((el || ay) && o && o !== f && o.rig && !o.hide && !r.first && f.con !== 'ctr') { const uz = (m.N.rx || m.T.rx) * f.sc * (f.d.rch || 1) + .3; ist = f.con ? f.t <= m.su + m.ac + 1 ? 1 : 0 : f.t >= m.su - 4 && f.t <= m.su + m.ac && f.dist < uz && (o.x - f.x) * f.face > 0 ? 1 : 0; }
+    const K = this.kal || (this.kal = {}), no = ist ? (el ? 15 : 21) + (L[L.length - 1] === 'L' ? 0 : 3) : -1, son = Math.pow(.74, h); for (const k in K) if (+k !== no) { const d = K[k]; for (let j = 0; j < 3; j++) O[+k + j] += d[j] *= son; if (Math.abs(d[0]) + Math.abs(d[1]) + Math.abs(d[2]) < .004) delete K[k]; }
+    if (!ist) { this.tm = 0; this.tW = null; return; } if (this.tI !== no || !K[no]) { this.tI = no; this.tm = 0; } this.tm += (1 - this.tm) * Math.min(1, .5 * h);
+    if (!f.con || !this.tW) { // hedef: vuruşun yüksekliğindeki beden parçası
+      const y = (m.T.y[0] + m.T.y[1]) / 2, R_ = o.m.rad || {}, q = o.rig, b = y > 1.2 ? 'head' : y > .72 ? 'chest' : y > .3 ? 'shinL' : 'footL'; let c = b === 'head' ? q.at('head', [0, o.m.meta.face[1], 0]) : b === 'chest' ? v3.lerp(q.at('spine'), q.at('chest'), .55) : q.at(b); if (o.beden.dus) c = q.at(y > .9 ? 'chest' : 'root');
+      const u = f.ucV ? v3.norm([f.ucV[0] * .5 + f.face * Math.hypot(f.ucV[1], f.ucV[2]) * .5 + f.face * .02, f.ucV[1], f.ucV[2]]) : [f.face, 0, 0]; this.tW = v3.mad(c, u, -(b === 'head' ? (R_.kafa || .12) * .8 : b === 'chest' ? (R_.govde || .13) * 1.05 : .055) * o.sc);
+    }
+    if (!this.tW) return; const W = r.world, s2 = W[4] * W[4] + W[5] * W[5] + W[6] * W[6], M = f.m.meta, yer = w => { const x = w[0] - f.x, y = w[1] - f.y, z = w[2] - f.z; return [(W[0] * x + W[1] * y + W[2] * z) / s2, (W[4] * x + W[5] * y + W[6] * z) / s2, (W[8] * x + W[9] * y + W[10] * z) / s2]; };
+    const hd = yer(this.tW), tt = L[L.length - 1], I = r.idx, B = Q.conj(Q.mul(Q.axis(0, 1, 0, -O[41]), Q.mul(Q.axis(1, 0, 0, O[42]), Q.axis(0, 0, 1, O[43])))); let v, i, en;
+    if (el) { const a = r.p[I['farm' + tt]], b = r.p[I['hand' + tt]]; let uc = v3.mul(v3.norm(v3.sub(b, a)), .085); if (L.startsWith('tip')) { const w = yer(f.lp(L)), k = yer(r.at('hand' + tt)); uc = v3.sub(w, k); } const c = I.chest, rf = v3.add(r.p[c], Q.rot(r.q[c], [0, r.B('uarmL')[1] - r.B('chest')[1], 0])); v = Q.rot(B, v3.sub(v3.sub(hd, uc), rf)); i = tt === 'L' ? 15 : 18; v = [v[2] / M.armL, v[1] / M.armL, -v[0] / M.armL]; en = L.startsWith('tip') ? .34 : .5; }
+    else { const a = r.p[I['shin' + tt]], b = r.p[I['foot' + tt]], uc = v3.mul(v3.norm(v3.sub(b, a)), .04), hip = r.p[I.root]; v = v3.add(hip, Q.rot(B, v3.sub(v3.sub(hd, uc), hip))); i = tt === 'L' ? 21 : 24; v = [v[2] / M.legL - O[44], (v[1] - r.lim[tt].an[1]) / M.legL - O[45], -v[0] / M.legL]; en = .34; }
+    const d = [v[0] - O[i], v[1] - O[i + 1], v[2] - O[i + 2]], l = Math.hypot(...d) || 1, k = this.tm * Math.min(1, en / l), e = K[no] || [0, 0, 0], g = Math.min(1, .6 * h); K[no] = d.map((x, j) => e[j] + (x * k - e[j]) * g); for (let j = 0; j < 3; j++) O[i + j] += K[no][j];
   }
 
   // ---------- ayak kilidi ve adım planlayıcı ----------
@@ -101,13 +119,13 @@ class Dusus {
   }
   oku() { const r = this.f.rig; return this.ix.map((j, i) => i === 7 ? v3.add(r.p[j], Q.rot(r.q[j], [0, .11, .01])) : r.p[j].slice()); }
   agir() { const p = this.p, c = [0, 0, 0]; for (const i of [0, 16, 3]) for (let k = 0; k < 3; k++) c[k] += p[i][k] / 3; return c; }
-  it(yon, h, k) { const y0 = this.p[0][1], w = this.p.map(q => Math.exp(-Math.pow((q[1] - (y0 - .1 + (h - .9) * .5)) / .42, 2))); this.p.forEach((q, i) => { const o = this.o[i]; o[2] -= yon * .045 * k * w[i]; o[1] -= .02 * k * w[i]; o[0] -= (Math.random() - .5) * .03 * k; }); }
+  it(yon, h, k, v) { const alt = h < .6; if (alt) yon *= -1.5; const yu = alt ? -1.4 : v ? v[1] : 0, yn = v ? v[2] : 0, y0 = this.p[0][1], w = this.p.map(q => Math.exp(-Math.pow((q[1] - (y0 - .1 + (h - .9) * .5)) / .42, 2))); this.p.forEach((q, i) => { const o = this.o[i]; o[2] -= yon * .045 * k * w[i]; o[1] -= (.02 + yu * .035) * k * w[i]; o[0] -= ((Math.random() - .5) * .02 - yn * .035 * w[i]) * k; }); }
   // hedef: oyunun havadaki pozu; kaslar ona doğru çeker ama yetişemez
   kare(h) { this.h = h; }
   coz(r) { // rig.solve içinden, poz çözüldükten sonra çağrılır
     const f = this.f, sc = r.scale, p = this.p, o = this.o, n = p.length, T = this.oku(); if (f.face !== this.face) { this.face = f.face; for (const L of [p, o]) { for (const q of L) q[2] *= -1; for (const [a, b] of [[1, 2], [4, 5], [8, 10], [9, 11], [12, 14], [13, 15]]) { const q = L[a]; L[a] = L[b]; L[b] = q; } } }
     const dz = (f.x - this.wx) * f.face / sc; this.wx = f.x; for (let i = 0; i < n; i++) { p[i][2] -= dz; o[i][2] -= dz; }
-    if (this.h === 1) {
+    if (this.h >= 1) {
       this.t++; const hav = f.st === 'launch', tum = Math.abs(f.tum || 0) > 1, km = hav ? tum ? .42 : this.t < 5 ? .2 : .055 : f.hp <= 0 ? .0015 : .012, G = hav ? 0 : GR * .9 / sc;
       const vy = f.vy / sc, dv = vy - this.lvy, dvx = (f.vx - this.lvx) * f.face / sc; // hız değişince gövde hemen, uzuvlar gecikerek uyar; yere değince kalan hız bedene geçer
       const govde = i => i === 0 || i === 3 || i === 16; if (hav && this.hav && dv > .03) for (let i = 0; i < n; i++) if (!govde(i)) o[i][1] += Math.min(.16, dv) * .5; if (hav && Math.abs(dvx) > .04) for (let i = 0; i < n; i++) if (!govde(i)) o[i][2] += clamp(dvx, -.12, .12) * .45; if (!hav && this.hav) for (let i = 0; i < n; i++) { o[i][1] -= Math.max(-.16, this.lvy); o[i][2] -= this.lvx * f.face / sc * .25; } this.hav = hav ? 1 : 0; this.lvy = vy; this.lvx = f.vx;

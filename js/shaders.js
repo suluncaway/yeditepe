@@ -32,11 +32,12 @@ vec3 lin(vec3 c){return pow(max(c,0.),vec3(2.2));}
 vec3 envCol(vec3 d,float r){float u=d.y;vec3 c=mix(uGndCol,uSkyCol*1.25,smoothstep(-.25-r*.5,.35+r*.5,u));float hz=exp(-abs(u-.05)*(9.-6.*r));c+=uRimCol*.22*hz;float s=max(dot(d,uSunDir),0.);c+=uSunCol*(pow(s,mix(220.,6.,r))*mix(3.,.25,r));return c;}
 vec3 fogIt(vec3 c,vec3 p){vec3 v=p-uEye;float d=length(v);v/=d;float f=1.-exp(-max(d-uFogP.z,0.)*uFogP.x*exp(-max(p.y,0.)*uFogP.y));float s=pow(max(dot(v,uRimDir),0.),8.);return mix(c,uFogCol+uFogSun*s,clamp(f,0.,1.)*uFogP.w);}
 `;
-SH.bone = `uniform highp sampler2D uBones;uniform float uRigid,uSway,uTime;attribute vec4 aBone,aWgt;
+SH.bone = `uniform highp sampler2D uBones;uniform float uRigid,uSway,uTime;uniform vec4 uDrb;uniform vec3 uDrbV;attribute vec4 aBone,aWgt;
 void ytBone(out vec3 p,out vec3 n){
 if(uRigid>.5){p=position;n=normal;}
 else{vec4 r0=vec4(0),r1=vec4(0),r2=vec4(0);for(int i=0;i<4;i++){float w=aWgt[i];if(w>0.){int b=int(aBone[i]+.5);r0+=w*texelFetch(uBones,ivec2(0,b),0);r1+=w*texelFetch(uBones,ivec2(1,b),0);r2+=w*texelFetch(uBones,ivec2(2,b),0);}}
-p=vec3(dot(r0,vec4(position,1)),dot(r1,vec4(position,1)),dot(r2,vec4(position,1)));n=vec3(dot(r0.xyz,normal),dot(r1.xyz,normal),dot(r2.xyz,normal));}
+p=vec3(dot(r0,vec4(position,1)),dot(r1,vec4(position,1)),dot(r2,vec4(position,1)));n=vec3(dot(r0.xyz,normal),dot(r1.xyz,normal),dot(r2.xyz,normal));
+if(uDrb.w>0.){vec3 d=p-uDrb.xyz;float q=1./(uDrb.w*uDrb.w),k=exp(-dot(d,d)*q);p+=uDrbV*k;n=normalize(n+vec3(0.,1e-5,0.));n+=d*(2.*q*k*dot(uDrbV,n));}}
 if(uSway>0.){float h=max(position.y-.2,0.);p.x+=sin(uTime*2.2+uSway*17.)*.035*h;p.y+=abs(sin(uTime*(3.+uSway)+uSway*15.))*.045*step(.3,uSway);p.z+=cos(uTime*1.7+uSway*13.)*.03*h;}
 if(dot(n,n)<1e-10)n=vec3(0,1,0);}
 `;
